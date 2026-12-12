@@ -445,14 +445,34 @@
   .wl-pager { display: flex; justify-content: center; gap: 4px; margin: 14px 0 30px; }
   .wl-pager button { min-width: 34px; }
   .wl-pager button.on { background: var(--teal); border-color: var(--teal); color: #fff; }
-  #wl-dlg { width: 620px; max-width: calc(100vw - 20px); padding: 0; overflow: hidden; background: #fbf9f6; }
+  #wl-dlg { width: 1240px; max-width: calc(100vw - 20px); padding: 0; overflow: hidden; background: #fbf9f6; }
   #wl-dlg .rm-head h3 .ic { background: linear-gradient(135deg, #34c08f, #0f766e); }
-  .wl-form { padding: 16px 22px 6px; max-height: 64vh; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .wl-form { padding: 18px 26px 8px; max-height: calc(100vh - 210px); overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
   .wl-form label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: #4b5563; }
   .wl-form label.full { grid-column: 1 / -1; }
   .wl-form label b { color: #c62828; }
   .wl-form input, .wl-form select, .wl-form textarea { font-size: 14px; padding: 7px 9px; }
   .wl-form textarea { min-height: 130px; resize: vertical; line-height: 1.55; }
+  .wl-form .blk { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #4b5563; }
+  .wl-form .blk b { color: #c62828; }
+  .wl-form .blk .hd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .wl-form .blk .hd .muted { font-weight: 500; }
+  .wl-mems { display: flex; flex-wrap: wrap; gap: 6px; }
+  .wl-form label.wl-mem, .wl-form label.bd-pick { flex-direction: row; display: inline-flex; align-items: center; }
+  .wl-form label.wl-mem { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #ebe3d6; border-radius: 99px; padding: 5px 12px 5px 8px; background: #fff; font-size: 13px; font-weight: 600; color: #1d2433; cursor: pointer; }
+  .wl-mem input { width: auto; margin: 0; }
+  .wl-form label.wl-mem.on { background: #e7f6f2; border-color: #8fd3c1; color: #0f766e; }
+  .wl-mems .none { font-size: 12.5px; font-weight: 500; color: #b45309; }
+  .wl-editor { min-height: 300px; max-height: 52vh; overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 14px; font-weight: 400; color: #1d2433; line-height: 1.6; white-space: pre-wrap; word-break: break-all; outline: none; cursor: text; }
+  .wl-editor:focus { border-color: #5b8def; box-shadow: 0 0 0 3px rgba(91,141,239,.15); }
+  .wl-editor:empty::before { content: attr(data-ph); color: #9aa1ab; }
+  .wl-editor img { display: block; max-width: 100%; max-height: 420px; margin: 6px 0; border: 1px solid #ebe3d6; border-radius: 6px; }
+  .wl-editor[contenteditable="false"] { background: #faf8f5; cursor: default; }
+  .wl-editor[contenteditable="false"] img { cursor: zoom-in; }
+  .wl-files { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .wl-files .bd-fchip button { border: 0; background: none; padding: 0 4px; font-size: 16px; line-height: 1; color: #9aa1ab; cursor: pointer; }
+  .wl-files .bd-fchip button:hover { color: #c62828; }
+  .wl-cnt { font-size: 11.5px; color: var(--muted); margin-left: 4px; white-space: nowrap; }
   .wl-time { display: flex; align-items: center; gap: 6px; }
   .wl-time input { flex: 1; min-width: 0; }
   .wl-dur { grid-column: 1 / -1; font-size: 13px; color: #0f766e; font-weight: 700; margin-top: -2px; }
@@ -1333,10 +1353,17 @@
       <label><span>작업일자 <b>*</b></span><input type="date" id="wl-f-date" required></label>
       <label><span>작업시간 <b>*</b></span><span class="wl-time"><input type="time" id="wl-f-start" required> ~ <input type="time" id="wl-f-end" required></span></label>
       <div class="wl-dur" id="wl-f-dur"></div>
-      <label>작업자<input id="wl-f-workers" maxlength="100" placeholder="예: 홍길동, 김철수"></label>
+      <div class="blk"><div class="hd">작업자 <span class="muted">고른 사업장의 담당자 (사업장 관리 [담당자]에서 지정)</span></div>
+        <div class="wl-mems" id="wl-f-mems"></div>
+        <input id="wl-f-workers" maxlength="100" placeholder="그 밖의 작업자가 있으면 직접 적으세요 (예: 협력사 홍길동)"></div>
       <label>요청자<input id="wl-f-requester" maxlength="100" placeholder="예: 고객사 담당자"></label>
-      <label class="full"><span>작업내용 <b>*</b></span><textarea id="wl-f-content" maxlength="4000" required placeholder="작업한 내용을 적어 주세요"></textarea></label>
-      <label class="full">비고<input id="wl-f-note" maxlength="1000"></label>
+      <label>비고<input id="wl-f-note" maxlength="1000"></label>
+      <div class="blk"><div class="hd"><span>작업내용 <b>*</b></span><span class="muted" id="wl-f-imghint">화면 캡처 등 그림은 Ctrl+V 로 바로 붙여 넣을 수 있습니다</span>
+        <span style="flex:1"></span><label class="bd-pick" id="wl-f-imgbtn" style="padding:4px 10px;font-size:12px"><input type="file" id="wl-f-img" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp" multiple hidden>🖼 그림 넣기</label></div>
+        <div class="wl-editor" id="wl-f-content" contenteditable="true" data-ph="작업한 내용을 적어 주세요. 그림은 붙여넣기(Ctrl+V)로 넣을 수 있습니다." role="textbox" aria-multiline="true"></div></div>
+      <div class="blk"><div class="hd">첨부파일 <span class="muted">10개까지 · 파일 하나 10MB (실행 파일 제외)</span>
+        <span style="flex:1"></span><label class="bd-pick" id="wl-f-filebtn" style="padding:4px 10px;font-size:12px"><input type="file" id="wl-f-file" multiple hidden>📎 파일 추가</label></div>
+        <div class="wl-files" id="wl-f-files"></div></div>
       <div class="wl-meta" id="wl-f-meta"></div>
     </div>
     <div class="rm-foot">
@@ -4229,12 +4256,16 @@ function wlRange() {
 const wlSiteOf = key => wlSites.find(s => s.key === key);
 const wlSiteName = e => wlSiteOf(e.site)?.name || e.siteName || '(삭제된 사업장)';
 const wlSiteTag = e => `<span class="wl-site${e.site.startsWith('itoa:') ? ' itoa' : ''}">${esc(wlSiteName(e))}</span>`;
+// 작업내용의 그림 자리([[img:id]])를 빼거나 바꾼 글자
+const WL_IMG = /\[\[img:([\w-]{1,24})\]\]/g;
+const wlText = (c, rep = ' ') => String(c || '').replace(WL_IMG, rep).replace(/[ \t]*\n{3,}/g, '\n\n').trim();
+const wlFileUrl = (eid, f, dl) => `/api/worklog/file/${eid}/${f.id}?t=${encodeURIComponent(tabToken.get())}${dl ? '&download=1' : ''}`;
 const wlSort = list => list.slice().sort((a, b) => b.date.localeCompare(a.date) || b.start.localeCompare(a.start) || b.no - a.no);
 // 사업장 · 검색어 조건 (기간 제외: 월별 추이는 기간과 관계없이 최근 12개월)
 function wlMatch(e) {
   const site = $('wl-site').value, q = $('wl-q').value.trim().toLowerCase();
   if (site && e.site !== site) return false;
-  if (q && !`${e.content} ${e.workers} ${e.requester} ${e.note} ${e.by.name} ${wlSiteName(e)}`.toLowerCase().includes(q)) return false;
+  if (q && !`${wlText(e.content)} ${e.workers} ${e.requester} ${e.note} ${e.by.name} ${wlSiteName(e)}`.toLowerCase().includes(q)) return false;
   return true;
 }
 function wlFiltered() {
@@ -4258,7 +4289,7 @@ function drawWorklog() {
   $('wl-table').innerHTML = '<tr><th style="width:60px">번호</th><th style="width:110px">작업일자</th><th>사업장</th><th style="width:150px">작업시간</th><th>작업내용</th><th>작업자</th><th style="width:90px">작성자</th></tr>'
     + (pageRows.length ? pageRows.map(e => `<tr data-wl="${esc(e.id)}"><td>${e.no}</td><td style="white-space:nowrap">${esc(e.date)} (${'일월화수목금토'[new Date(e.date + 'T00:00').getDay()]})</td><td>${wlSiteTag(e)}</td>
         <td style="white-space:nowrap">${esc(e.start)} ~ ${esc(e.end)}<div class="muted" style="font-size:12px">${wlHours(e.minutes)}</div></td>
-        <td class="wl-c"><div class="x">${esc(e.content)}</div>${e.requester ? `<div class="muted" style="font-size:12px;margin-top:3px">요청: ${esc(e.requester)}</div>` : ''}</td>
+        <td class="wl-c"><div class="x">${esc(wlText(e.content))}</div>${e.images?.length || e.files?.length ? `<div class="wl-cnt" style="margin:3px 0 0">${e.images?.length ? `🖼 그림 ${e.images.length}` : ''}${e.images?.length && e.files?.length ? ' · ' : ''}${e.files?.length ? `📎 첨부 ${e.files.length}` : ''}</div>` : ''}${e.requester ? `<div class="muted" style="font-size:12px;margin-top:3px">요청: ${esc(e.requester)}</div>` : ''}</td>
         <td>${esc(e.workers || '')}</td><td style="white-space:nowrap">${esc(e.by.name)}</td></tr>`).join('')
       : `<tr><td colspan="7" class="muted" style="text-align:center;padding:34px">${!wlLoaded ? '불러오는 중…' : wlEntries.length ? '조건에 맞는 업무일지가 없습니다.' : wlSites.length ? '아직 작성된 업무일지가 없습니다. [업무일지 쓰기]로 첫 기록을 남겨 주세요.' : '계약외 사업장이 없습니다. 관리자가 사업장 관리에서 [계약외 사업장]을 체크하면 쓸 수 있습니다.'}</td></tr>`);
   $('wl-pager').innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<button class="sm${i + 1 === wlPage ? ' on' : ''}" data-wlp="${i + 1}">${i + 1}</button>`).join('') : '';
@@ -4316,51 +4347,182 @@ function wlDur() {
   $('wl-f-dur').textContent = a === null || b === null ? '' : a === b ? '시작과 종료 시간이 같습니다.' : `작업시간 ${wlHours(b > a ? b - a : b + 1440 - a)}${b < a ? ' (다음 날 종료)' : ''}`;
 }
 ['wl-f-start', 'wl-f-end'].forEach(id => $(id).addEventListener('input', wlDur));
+
+// 새로 붙인 그림(ref → File) · 새 첨부파일 · 남길 기존 첨부파일 id
+let wlNewImgs = new Map(), wlNewFiles = [], wlKeep = new Set(), wlRef = 0, wlCan = true;
+const WL_MAX_FILE = 10 * 1024 * 1024, WL_MAX_UPLOAD = 14 * 1024 * 1024, WL_MAX_FILES = 10;
+const wlUploadSize = () => [...wlNewImgs.values(), ...wlNewFiles].reduce((a, f) => a + f.size, 0);
+
+// 작업자: 고른 사업장의 담당자 목록 (checked = 체크할 empNo 목록)
+function wlDrawMembers(checked) {
+  const site = wlSiteOf($('wl-f-site').value);
+  const keep = checked || [...document.querySelectorAll('#wl-f-mems input:checked')].map(x => x.value);
+  const list = [...(site?.members || [])];
+  // 고칠 때: 지금은 담당자가 아닌 예전 작업자도 보여 준다
+  (wlEdit?.workerIds || []).forEach(id => { if (!list.some(m => m.empNo === id) && keep.includes(id)) list.push({ empNo: id, name: wlEdit.workers.split(', ')[wlEdit.workerIds.indexOf(id)] || id }); });
+  $('wl-f-mems').innerHTML = !$('wl-f-site').value ? '<span class="none" style="color:var(--muted)">사업장을 먼저 고르세요.</span>'
+    : list.length ? list.map(m => `<label class="wl-mem${keep.includes(m.empNo) ? ' on' : ''}"><input type="checkbox" value="${esc(m.empNo)}" ${keep.includes(m.empNo) ? 'checked' : ''} ${wlCan ? '' : 'disabled'}>${esc(m.name)}</label>`).join('')
+    : '<span class="none">이 사업장에 지정된 담당자가 없습니다. 관리자가 사업장 관리 [담당자]에서 지정하거나, 아래에 직접 적으세요.</span>';
+}
+$('wl-f-site').addEventListener('change', () => wlDrawMembers(wlSiteOf($('wl-f-site').value)?.members.some(m => m.empNo === me.empNo) ? [me.empNo] : []));
+$('wl-f-mems').addEventListener('change', e => { if (e.target.type === 'checkbox') e.target.closest('.wl-mem').classList.toggle('on', e.target.checked); });
+
+// 작업내용 편집기: 글자 + 그림. 저장할 때 그림은 [[img:id]] 자리로 바꾼다
+function wlSetEditor(e) {
+  const c = String(e?.content || '');
+  let html = '', last = 0;
+  for (const m of c.matchAll(WL_IMG)) {
+    html += esc(c.slice(last, m.index));
+    const f = (e.images || []).find(x => x.id === m[1]);
+    if (f) html += `<img data-wid="${esc(f.id)}" src="${wlFileUrl(e.id, f)}" alt="${esc(f.name)}">`;
+    last = m.index + m[0].length;
+    if (f && c[last] === '\n') last++;   // 그림은 한 줄을 차지하므로 바로 뒤 줄바꿈은 빼고 그린다
+  }
+  html += esc(c.slice(last));
+  $('wl-f-content').innerHTML = html.replace(/\n/g, '<br>');
+}
+function wlGetEditor() {
+  let out = '';
+  const BLOCK = /^(DIV|P|LI|H[1-6]|PRE|BLOCKQUOTE|TR)$/;
+  const walk = n => {
+    for (const x of n.childNodes) {
+      if (x.nodeType === 3) out += x.nodeValue;
+      else if (x.nodeName === 'BR') out += '\n';
+      else if (x.nodeName === 'IMG') { const id = x.dataset.wid || x.dataset.wref; if (id) out += `${out && !out.endsWith('\n') ? '\n' : ''}[[img:${id}]]\n`; }
+      else if (x.nodeType === 1) {
+        const blk = BLOCK.test(x.nodeName);
+        if (blk && out && !out.endsWith('\n')) out += '\n';
+        walk(x);
+      }
+    }
+  };
+  walk($('wl-f-content'));
+  return out.replace(/\u00a0/g, ' ').replace(/\n+$/, '');
+}
+// 커서 자리에 그림 넣기
+function wlInsertImages(files) {
+  const ed = $('wl-f-content');
+  for (const f of files) {
+    if (!/^image\/(png|jpeg|gif|webp|bmp)$/.test(f.type)) { alert(`그림(png · jpg · gif · webp · bmp)만 넣을 수 있습니다: ${f.name}`); continue; }
+    if (f.size > WL_MAX_FILE) { alert(`그림 하나는 10MB까지 넣을 수 있습니다: ${f.name}`); continue; }
+    if (wlUploadSize() + f.size > WL_MAX_UPLOAD) { alert('한 번에 올리는 그림 · 첨부파일은 합쳐서 14MB까지입니다. 먼저 저장한 뒤 고치기로 더 넣으세요.'); break; }
+    const ref = 'n' + (++wlRef), ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+    const file = f.name && f.name !== 'image.png' ? f : new File([f], `그림${wlRef}.${ext}`, { type: f.type });
+    wlNewImgs.set(ref, file);
+    const img = `<img data-wref="${ref}" src="${URL.createObjectURL(file)}" alt="${esc(file.name)}">`;
+    const sel = getSelection();
+    if (!(sel.rangeCount && ed.contains(sel.anchorNode))) { ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
+    document.execCommand('insertHTML', false, img + '<br>');
+  }
+}
+$('wl-f-content').addEventListener('paste', e => {
+  if (!wlCan) return;
+  e.preventDefault();
+  const imgs = pastedImages(e.clipboardData);
+  if (imgs.length) return wlInsertImages(imgs);
+  // 글자는 서식 없이
+  const t = e.clipboardData.getData('text/plain');
+  if (t) document.execCommand('insertText', false, t);
+});
+$('wl-f-content').addEventListener('drop', e => {
+  if (!wlCan) return;
+  const imgs = [...(e.dataTransfer?.files || [])].filter(f => f.type.startsWith('image/'));
+  if (!imgs.length && e.dataTransfer?.files?.length) { e.preventDefault(); return alert('작업내용에는 그림만 넣을 수 있습니다. 다른 파일은 아래 [📎 파일 추가]로 첨부하세요.'); }
+  if (!imgs.length) return;
+  e.preventDefault();
+  const r = document.caretRangeFromPoint?.(e.clientX, e.clientY);
+  if (r) { const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+  wlInsertImages(imgs);
+});
+// 읽기 화면: 그림을 누르면 새 창에서 크게
+$('wl-f-content').addEventListener('click', e => { if (!wlCan && e.target.nodeName === 'IMG') window.open(e.target.src, '_blank', 'noopener'); });
+$('wl-f-img').addEventListener('change', e => { wlInsertImages([...e.target.files]); e.target.value = ''; });
+
+// 첨부파일
+function wlDrawFiles() {
+  const old = (wlEdit?.files || []).filter(f => wlKeep.has(f.id));
+  const chip = (f, href, rm) => `<span class="bd-fchip">${bdIsImage(f) ? `<img src="${href || URL.createObjectURL(f)}" alt="">` : '📄'}${href ? `<a href="${href.replace(/\?t=/, '?download=1&t=')}" style="color:inherit;text-decoration:none" title="내려받기"><span>${esc(f.name)} <i>${bdSize(f.size)}</i></span></a>` : `<span>${esc(f.name)} <i>${bdSize(f.size)}</i></span>`}${wlCan ? `<button type="button" ${rm} title="빼기">×</button>` : ''}</span>`;
+  $('wl-f-files').innerHTML = [...old.map(f => chip(f, wlFileUrl(wlEdit.id, f), `data-wlkeep="${esc(f.id)}"`)), ...wlNewFiles.map((f, i) => chip(f, null, `data-wlnew="${i}"`))].join('')
+    || `<span class="muted" style="font-weight:500">${wlCan ? '첨부한 파일이 없습니다.' : '첨부파일 없음'}</span>`;
+}
+$('wl-f-file').addEventListener('change', e => {
+  for (const f of e.target.files) {
+    if (wlKeep.size + wlNewFiles.length >= WL_MAX_FILES) { alert(`첨부파일은 ${WL_MAX_FILES}개까지 올릴 수 있습니다.`); break; }
+    if (/\.(exe|bat|cmd|com|msi|scr|ps1|vbs|vbe|js|jse|wsf|wsh|hta|cpl|jar|lnk|reg|dll)$/i.test(f.name)) { alert(`실행 파일은 첨부할 수 없습니다: ${f.name}`); continue; }
+    if (f.size > WL_MAX_FILE) { alert(`파일 하나는 10MB까지 올릴 수 있습니다: ${f.name}`); continue; }
+    if (wlUploadSize() + f.size > WL_MAX_UPLOAD) { alert('한 번에 올리는 그림 · 첨부파일은 합쳐서 14MB까지입니다. 먼저 저장한 뒤 고치기로 더 올리세요.'); break; }
+    wlNewFiles.push(f);
+  }
+  e.target.value = '';
+  wlDrawFiles();
+});
+$('wl-f-files').addEventListener('click', e => {
+  const k = e.target.dataset.wlkeep, n = e.target.dataset.wlnew;
+  if (k) { wlKeep.delete(k); wlDrawFiles(); }
+  if (n !== undefined) { wlNewFiles.splice(+n, 1); wlDrawFiles(); }
+});
+
 // e: 고칠 글 (null 이면 새 글). 남의 글은 읽기만 (관리자는 고칠 수 있음)
 function openWorklog(e) {
   wlEdit = e;
-  const can = !e || e.by.empNo === me.empNo || me.role === 'admin';
+  wlCan = !e || e.by.empNo === me.empNo || me.role === 'admin';
+  wlNewImgs = new Map(); wlNewFiles = []; wlKeep = new Set((e?.files || []).map(f => f.id));
   const opts = wlSites.filter(s => s.active || (e && s.key === e.site));
-  if (e && !opts.some(s => s.key === e.site)) opts.unshift({ key: e.site, name: wlSiteName(e) + ' (계약외 해제)' });
+  if (e && !opts.some(s => s.key === e.site)) opts.unshift({ key: e.site, name: wlSiteName(e) + ' (계약외 해제)', members: [] });
   const last = (() => { try { return localStorage.getItem('ow_wl_site'); } catch { return null; } })();
   const def = e ? e.site : $('wl-site').value && opts.some(s => s.key === $('wl-site').value) ? $('wl-site').value : opts.some(s => s.key === last) ? last : '';
   $('wl-f-site').innerHTML = (e ? '' : '<option value="">사업장을 고르세요</option>') + opts.map(s => `<option value="${esc(s.key)}" ${s.key === def ? 'selected' : ''}>${esc(s.name)}${s.dept === 'itoa' ? ' · ITOA' : s.dept === 'net' ? ' · 네트워크부문' : ''}</option>`).join('');
   $('wl-f-date').value = e?.date || toISO(new Date());
   $('wl-f-start').value = e?.start || '';
   $('wl-f-end').value = e?.end || '';
-  $('wl-f-workers').value = e ? e.workers || '' : me.name;
+  $('wl-f-workers').value = e ? (e.workersExtra ?? (e.workerIds ? '' : e.workers || '')) : '';
   $('wl-f-requester').value = e?.requester || '';
-  $('wl-f-content').value = e?.content || '';
+  wlSetEditor(e);
   $('wl-f-note').value = e?.note || '';
-  $('wl-title-t').textContent = !e ? '계약외 업무일지 쓰기' : can ? `계약외 업무일지 #${e.no} 고치기` : `계약외 업무일지 #${e.no}`;
-  $('wl-sub').textContent = !e ? '사업장 · 작업일자 · 작업시간 · 작업내용은 꼭 입력하세요.' : can ? '내용을 고친 뒤 [저장]을 누르세요.' : '다른 사람이 쓴 글은 읽기만 할 수 있습니다.';
+  $('wl-title-t').textContent = !e ? '계약외 업무일지 쓰기' : wlCan ? `계약외 업무일지 #${e.no} 고치기` : `계약외 업무일지 #${e.no}`;
+  $('wl-sub').textContent = !e ? '사업장 · 작업일자 · 작업시간 · 작업내용은 꼭 입력하세요.' : wlCan ? '내용을 고친 뒤 [저장]을 누르세요.' : '다른 사람이 쓴 글은 읽기만 할 수 있습니다. 그림을 누르면 크게 볼 수 있습니다.';
   $('wl-f-meta').textContent = e ? `작성: ${e.by.name} · ${new Date(e.created).toLocaleString('ko-KR')}${e.updated ? ` · 수정: ${new Date(e.updated).toLocaleString('ko-KR')}` : ''}` : '';
-  $('wl-form').querySelectorAll('input,select,textarea').forEach(x => { x.disabled = !can; });
-  $('wl-save').classList.toggle('hidden', !can);
-  $('wl-del').classList.toggle('hidden', !e || !can);
-  $('wl-cancel').textContent = can ? '취소' : '닫기';
+  $('wl-form').querySelectorAll('input,select,textarea').forEach(x => { x.disabled = !wlCan; });
+  $('wl-f-content').contentEditable = wlCan ? 'true' : 'false';
+  ['wl-f-imgbtn', 'wl-f-filebtn', 'wl-f-imghint'].forEach(id => $(id).classList.toggle('hidden', !wlCan));
+  wlDrawMembers(e ? e.workerIds || [] : wlSiteOf(def)?.members.some(m => m.empNo === me.empNo) ? [me.empNo] : []);
+  wlDrawFiles();
+  $('wl-save').classList.toggle('hidden', !wlCan);
+  $('wl-del').classList.toggle('hidden', !e || !wlCan);
+  $('wl-cancel').textContent = wlCan ? '취소' : '닫기';
   wlDur();
   $('wl-dlg').showModal();
+  $('wl-form').querySelector('.wl-form').scrollTop = 0;
   if (!e) setTimeout(() => ($('wl-f-site').value ? $('wl-f-start') : $('wl-f-site')).focus(), 0);
 }
 $('wl-cancel').onclick = () => $('wl-dlg').close();
 $('wl-form').onsubmit = async ev => {
   ev.preventDefault();
+  const content = wlGetEditor();
   const body = { action: wlEdit ? 'update' : 'add', id: wlEdit?.id, site: $('wl-f-site').value, date: $('wl-f-date').value, start: $('wl-f-start').value, end: $('wl-f-end').value,
-    workers: $('wl-f-workers').value, requester: $('wl-f-requester').value, content: $('wl-f-content').value, note: $('wl-f-note').value };
+    workerIds: [...document.querySelectorAll('#wl-f-mems input:checked')].map(x => x.value), workersExtra: $('wl-f-workers').value,
+    requester: $('wl-f-requester').value, content, note: $('wl-f-note').value, keepFiles: [...wlKeep] };
   if (!body.site) return alert('사업장을 고르세요.');
-  $('wl-save').disabled = true;
+  if (!wlText(content) && !WL_IMG.test(content)) return alert('작업내용을 입력하세요.');
+  WL_IMG.lastIndex = 0;
+  const b = $('wl-save'), label = b.textContent;
+  b.disabled = true;
   try {
+    // 작업내용에 남아 있는 새 그림만 올린다
+    const used = [...wlNewImgs].filter(([ref]) => content.includes(`[[img:${ref}]]`));
+    if (used.length || wlNewFiles.length) b.textContent = '올리는 중…';
+    body.newImages = await Promise.all(used.map(async ([ref, f]) => ({ ref, name: f.name, data: await bdRead(f) })));
+    body.newFiles = await Promise.all(wlNewFiles.map(async f => ({ name: f.name, data: await bdRead(f) })));
     await wlApi(body);
     try { localStorage.setItem('ow_wl_site', body.site); } catch {}
     $('wl-dlg').close();
     if (!wlEdit) wlPage = 1;
     drawWorklog();
   } catch (err) { alert(err.message); }
-  finally { $('wl-save').disabled = false; }
+  finally { b.disabled = false; b.textContent = label; }
 };
 $('wl-del').onclick = async () => {
-  if (!wlEdit || !confirm(`업무일지 #${wlEdit.no} (${wlEdit.date} ${wlSiteName(wlEdit)})를 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`)) return;
+  if (!wlEdit || !confirm(`업무일지 #${wlEdit.no} (${wlEdit.date} ${wlSiteName(wlEdit)})를 삭제할까요?\n그림 · 첨부파일도 함께 지워지며 되돌릴 수 없습니다.`)) return;
   try { await wlApi({ action: 'delete', id: wlEdit.id }); $('wl-dlg').close(); drawWorklog(); } catch (err) { alert(err.message); }
 };
 $('wl-csv').onclick = () => {
@@ -4368,7 +4530,7 @@ $('wl-csv').onclick = () => {
   if (!rows.length) return alert('내려받을 업무일지가 없습니다.');
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [['번호', '작업일자', '사업장', '부문', '시작', '종료', '작업시간(분)', '작업시간(시간)', '작업자', '요청자', '작업내용', '비고', '작성자', '작성 시각'].map(q).join(',')]
-    .concat(rows.map(e => [e.no, e.date, wlSiteName(e), e.site.startsWith('itoa:') ? 'ITOA' : '네트워크부문', e.start, e.end, e.minutes, (e.minutes / 60).toFixed(2), e.workers, e.requester, e.content, e.note, e.by.name, new Date(e.created).toLocaleString('ko-KR')].map(q).join(',')));
+    .concat(rows.map(e => [e.no, e.date, wlSiteName(e), e.site.startsWith('itoa:') ? 'ITOA' : '네트워크부문', e.start, e.end, e.minutes, (e.minutes / 60).toFixed(2), e.workers, e.requester, wlText(e.content, '[그림]'), e.note, e.by.name, new Date(e.created).toLocaleString('ko-KR')].map(q).join(',')));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   const [from, to] = wlRange();

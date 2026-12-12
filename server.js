@@ -214,6 +214,20 @@ const server = http.createServer(async (req, res) => {
       return fs.createReadStream(file).pipe(res);
     }
 
+    // 계약외 업무일지 그림 · 첨부파일: <img> · 링크는 헤더를 못 보내므로 주소의 t(창 토큰)로도 확인
+    const wf = P.match(/^\/api\/worklog\/file\/([a-f0-9]+)\/([a-f0-9]+)$/);
+    if (wf && M === 'GET') {
+      const fu = user || auth.userOfToken(url.searchParams.get('t'));
+      if (!fu || fu.mustChange) return sendJSON(res, 401, { error: '로그인이 필요합니다.' });
+      if (!fu.extra) return sendJSON(res, 403, { error: '계약외 업무일지를 볼 권한이 없습니다.' });
+      const f = worklog.file(wf[1], wf[2]);
+      if (!f) return sendJSON(res, 404, { error: '파일을 찾을 수 없습니다.' });
+      const inline = /^image\//.test(f.type) && !url.searchParams.has('download');
+      res.writeHead(200, { 'Content-Type': f.type, 'Content-Length': f.size, 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff',
+        'Content-Disposition': `${inline ? 'inline' : 'attachment'}; filename="file"; filename*=UTF-8''${encodeURIComponent(f.name)}` });
+      return fs.createReadStream(f.path).pipe(res);
+    }
+
     // 문의 및 제안 첨부파일: <img> · 링크는 헤더를 못 보내므로 주소의 t(창 토큰)로도 확인
     const bf = P.match(/^\/api\/board\/file\/([a-f0-9]+)\/([a-f0-9]+)$/);
     if (bf && M === 'GET') {
@@ -286,8 +300,8 @@ const server = http.createServer(async (req, res) => {
     if (P === '/api/worklog') {
       if (!user.extra) return sendJSON(res, 403, { error: '계약외 업무일지를 볼 권한이 없습니다. 관리자에게 요청하세요.' });
       let out = {};
-      if (M === 'POST') try { out = worklog.act(user, await body(req, 64 * 1024), state.db); } catch (e) { return sendJSON(res, e.status || 500, { error: e.message }); }
-      return sendJSON(res, 200, { ...out, entries: worklog.list(), sites: worklog.sitesOf(state.db) });
+      if (M === 'POST') try { out = worklog.act(user, await body(req), state.db, auth.roster()); } catch (e) { return sendJSON(res, e.status || 500, { error: e.message }); }
+      return sendJSON(res, 200, { ...out, entries: worklog.list(), sites: worklog.sitesOf(state.db, auth.roster()) });
     }
     // 개발구성 (전산개발담당자만, 별도 비밀번호)
     if (P.startsWith('/api/devinfo')) {
