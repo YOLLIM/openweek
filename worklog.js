@@ -2,7 +2,7 @@
 // 사용자 관리에서 [계약외 사업장 관리 권한]이 체크된 사용자만 볼 수 있고,
 // 사업장은 사업장 관리(네트워크부문 · ITOA)에서 [계약외 사업장]으로 체크한 곳만 고를 수 있다.
 // data/worklog.json = { lastNo, entries: [{ id, no, site, siteName, date, start, end, minutes, workers, workerIds, requester, content, note, images, files, by, created, updated }] }
-// content 안의 [[img:<id>]] 는 작업내용에 붙여 넣은 그림 자리. 그림 · 첨부파일은 data/worklog/<글 id>/<파일 id>
+// content 안의 [[img:<id>]] · [[img:<id>|<너비px>]] 는 작업내용에 붙여 넣은 그림 자리 (너비는 사용자가 조절한 크기). 그림 · 첨부파일은 data/worklog/<글 id>/<파일 id>
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -15,7 +15,7 @@ const OTHER_TYPES = { '.pdf': 'application/pdf', '.txt': 'text/plain; charset=ut
   '.xls': 'application/vnd.ms-excel', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '.doc': 'application/msword',
   '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation', '.ppt': 'application/vnd.ms-powerpoint', '.hwp': 'application/x-hwp', '.csv': 'text/csv; charset=utf-8' };
 const typeOf = name => { const ext = path.extname(name).toLowerCase(); return IMAGE_TYPES[ext] || OTHER_TYPES[ext] || 'application/octet-stream'; };
-const IMG_TOKEN = /\[\[img:([\w-]{1,24})\]\]/g;
+const IMG_TOKEN = /\[\[img:([\w-]{1,24})(?:\|(\d{1,4}))?\]\]/g;
 
 function createWorklog(dataDir) {
   const FILE = path.join(dataDir, 'worklog.json');
@@ -106,7 +106,8 @@ function createWorklog(dataDir) {
     const images = oldImgs.filter(f => refs.has(f.id));
     const map = {};
     for (const f of newImgs) if (f.ref && refs.has(f.ref) && !map[f.ref]) { if (images.length >= MAX_IMAGES) fail(`작업내용에는 그림을 ${MAX_IMAGES}개까지 넣을 수 있습니다.`); const saved = writeFile(x.id, f); images.push(saved); map[f.ref] = saved.id; }
-    content = content.replace(IMG_TOKEN, (m, id) => map[id] ? `[[img:${map[id]}]]` : images.some(f => f.id === id) ? m : '').trim();
+    const size = w => (w && +w >= 40 ? `|${Math.min(+w, 4000)}` : '');
+    content = content.replace(IMG_TOKEN, (m, id, w) => map[id] ? `[[img:${map[id]}${size(w)}]]` : images.some(f => f.id === id) ? `[[img:${id}${size(w)}]]` : '').trim();
     if (!content.replace(IMG_TOKEN, '').trim() && !images.length) fail('작업내용을 입력하세요.');
     for (const f of newFiles) files.push(writeFile(x.id, f));
     // 빠진 그림 · 파일은 지운다

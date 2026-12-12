@@ -466,7 +466,18 @@
   .wl-editor { min-height: 300px; max-height: 52vh; overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 14px; font-weight: 400; color: #1d2433; line-height: 1.6; white-space: pre-wrap; word-break: break-all; outline: none; cursor: text; }
   .wl-editor:focus { border-color: #5b8def; box-shadow: 0 0 0 3px rgba(91,141,239,.15); }
   .wl-editor:empty::before { content: attr(data-ph); color: #9aa1ab; }
-  .wl-editor img { display: block; max-width: 100%; max-height: 420px; margin: 6px 0; border: 1px solid #ebe3d6; border-radius: 6px; }
+  .wl-editor img { box-sizing: content-box; display: block; max-width: calc(100% - 2px); height: auto; margin: 6px 0; border: 1px solid #ebe3d6; border-radius: 6px; }
+  .wl-editor img:not([style*="width"]) { max-height: 420px; }
+  .wl-editor[contenteditable="true"] img { cursor: pointer; }
+  .wl-editor img.wl-sel { outline: 3px solid #5b8def; outline-offset: 1px; }
+  /* 그림 크기 조절: 그림을 누르면 위에 막대 + 오른쪽 아래 손잡이 */
+  .wl-edwrap { position: relative; }
+  .wl-imgbar { position: absolute; z-index: 5; display: flex; align-items: center; gap: 4px; background: #1d2433; color: #fff; border-radius: 9px; padding: 4px 6px; box-shadow: 0 4px 14px rgba(0,0,0,.25); font-size: 12px; white-space: nowrap; }
+  .wl-imgbar button { background: transparent; border: 0; color: #e5e7eb; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+  .wl-imgbar button:hover, .wl-imgbar button.on { background: #14a38b; color: #fff; }
+  .wl-imgbar .w { color: #9ca3af; font-variant-numeric: tabular-nums; padding: 0 6px; min-width: 54px; text-align: center; }
+  .wl-imgbar .sep { width: 1px; height: 16px; background: #4b5563; margin: 0 2px; }
+  .wl-imgh { position: absolute; z-index: 6; width: 16px; height: 16px; background: #5b8def; border: 2px solid #fff; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.3); cursor: nwse-resize; touch-action: none; }
   .wl-editor[contenteditable="false"] { background: #faf8f5; cursor: default; }
   .wl-editor[contenteditable="false"] img { cursor: zoom-in; }
   .wl-files { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -1360,7 +1371,9 @@
       <label>비고<input id="wl-f-note" maxlength="1000"></label>
       <div class="blk"><div class="hd"><span>작업내용 <b>*</b></span><span class="muted" id="wl-f-imghint">화면 캡처 등 그림은 Ctrl+V 로 바로 붙여 넣을 수 있습니다</span>
         <span style="flex:1"></span><label class="bd-pick" id="wl-f-imgbtn" style="padding:4px 10px;font-size:12px"><input type="file" id="wl-f-img" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp" multiple hidden>🖼 그림 넣기</label></div>
-        <div class="wl-editor" id="wl-f-content" contenteditable="true" data-ph="작업한 내용을 적어 주세요. 그림은 붙여넣기(Ctrl+V)로 넣을 수 있습니다." role="textbox" aria-multiline="true"></div></div>
+        <div class="wl-edwrap"><div class="wl-editor" id="wl-f-content" contenteditable="true" data-ph="작업한 내용을 적어 주세요. 그림은 붙여넣기(Ctrl+V)로 넣을 수 있습니다. 넣은 그림을 누르면 크기를 바꿀 수 있습니다." role="textbox" aria-multiline="true"></div>
+          <div class="wl-imgbar hidden" id="wl-imgbar"><button type="button" data-wlw="0.25">25%</button><button type="button" data-wlw="0.5">50%</button><button type="button" data-wlw="0.75">75%</button><button type="button" data-wlw="1">원래 크기</button><button type="button" data-wlw="fit">가로 맞춤</button><span class="sep"></span><span class="w" id="wl-imgw"></span><span class="sep"></span><button type="button" data-wlw="del" title="그림 빼기">🗑 빼기</button></div>
+          <span class="wl-imgh hidden" id="wl-imgh" title="끌어서 크기 조절"></span></div></div>
       <div class="blk"><div class="hd">첨부파일 <span class="muted">10개까지 · 파일 하나 10MB (실행 파일 제외)</span>
         <span style="flex:1"></span><label class="bd-pick" id="wl-f-filebtn" style="padding:4px 10px;font-size:12px"><input type="file" id="wl-f-file" multiple hidden>📎 파일 추가</label></div>
         <div class="wl-files" id="wl-f-files"></div></div>
@@ -4257,7 +4270,7 @@ const wlSiteOf = key => wlSites.find(s => s.key === key);
 const wlSiteName = e => wlSiteOf(e.site)?.name || e.siteName || '(삭제된 사업장)';
 const wlSiteTag = e => `<span class="wl-site${e.site.startsWith('itoa:') ? ' itoa' : ''}">${esc(wlSiteName(e))}</span>`;
 // 작업내용의 그림 자리([[img:id]])를 빼거나 바꾼 글자
-const WL_IMG = /\[\[img:([\w-]{1,24})\]\]/g;
+const WL_IMG = /\[\[img:([\w-]{1,24})(?:\|(\d{1,4}))?\]\]/g;
 const wlText = (c, rep = ' ') => String(c || '').replace(WL_IMG, rep).replace(/[ \t]*\n{3,}/g, '\n\n').trim();
 const wlFileUrl = (eid, f, dl) => `/api/worklog/file/${eid}/${f.id}?t=${encodeURIComponent(tabToken.get())}${dl ? '&download=1' : ''}`;
 const wlSort = list => list.slice().sort((a, b) => b.date.localeCompare(a.date) || b.start.localeCompare(a.start) || b.no - a.no);
@@ -4374,7 +4387,7 @@ function wlSetEditor(e) {
   for (const m of c.matchAll(WL_IMG)) {
     html += esc(c.slice(last, m.index));
     const f = (e.images || []).find(x => x.id === m[1]);
-    if (f) html += `<img data-wid="${esc(f.id)}" src="${wlFileUrl(e.id, f)}" alt="${esc(f.name)}">`;
+    if (f) html += `<img data-wid="${esc(f.id)}" src="${wlFileUrl(e.id, f)}" alt="${esc(f.name)}"${m[2] ? ` style="width:${+m[2]}px"` : ''}>`;
     last = m.index + m[0].length;
     if (f && c[last] === '\n') last++;   // 그림은 한 줄을 차지하므로 바로 뒤 줄바꿈은 빼고 그린다
   }
@@ -4388,7 +4401,7 @@ function wlGetEditor() {
     for (const x of n.childNodes) {
       if (x.nodeType === 3) out += x.nodeValue;
       else if (x.nodeName === 'BR') out += '\n';
-      else if (x.nodeName === 'IMG') { const id = x.dataset.wid || x.dataset.wref; if (id) out += `${out && !out.endsWith('\n') ? '\n' : ''}[[img:${id}]]\n`; }
+      else if (x.nodeName === 'IMG') { const id = x.dataset.wid || x.dataset.wref; if (id) { const w = parseInt(x.style.width); out += `${out && !out.endsWith('\n') ? '\n' : ''}[[img:${id}${w >= 40 ? '|' + w : ''}]]\n`; } }
       else if (x.nodeType === 1) {
         const blk = BLOCK.test(x.nodeName);
         if (blk && out && !out.endsWith('\n')) out += '\n';
@@ -4496,6 +4509,80 @@ function openWorklog(e) {
   if (!e) setTimeout(() => ($('wl-f-site').value ? $('wl-f-start') : $('wl-f-site')).focus(), 0);
 }
 $('wl-cancel').onclick = () => $('wl-dlg').close();
+$('wl-dlg').addEventListener('close', () => wlSelImg(null));
+
+// ---------- 작업내용 그림 크기 조절 ----------
+// 그림을 누르면 위에 막대(25% · 50% · 75% · 원래 크기 · 가로 맞춤 · 빼기)와 오른쪽 아래 손잡이(끌어서 조절)가 나온다
+let wlImg = null;
+const wlMaxW = () => $('wl-f-content').clientWidth - 26;
+function wlSelImg(img) {
+  if (wlImg && wlImg !== img) wlImg.classList.remove('wl-sel');
+  wlImg = img;
+  $('wl-imgbar').classList.toggle('hidden', !img);
+  $('wl-imgh').classList.toggle('hidden', !img);
+  if (!img) return;
+  img.classList.add('wl-sel');
+  wlPlaceBar();
+}
+function wlPlaceBar() {
+  if (!wlImg) return;
+  const ed = $('wl-f-content'), wrap = ed.parentElement.getBoundingClientRect(), r = wlImg.getBoundingClientRect(), er = ed.getBoundingClientRect();
+  // 그림이 편집기 밖으로 스크롤되면 숨김
+  const out = r.bottom < er.top + 10 || r.top > er.bottom - 10;
+  $('wl-imgbar').classList.toggle('hidden', out); $('wl-imgh').classList.toggle('hidden', out);
+  const bar = $('wl-imgbar');
+  bar.style.left = Math.max(0, r.left - wrap.left) + 'px';
+  // 그림 위에 자리가 없으면 그림 아래에
+  const above = r.top - bar.offsetHeight - 6;
+  bar.style.top = (above >= er.top ? above - wrap.top : Math.min(r.bottom + 6, er.bottom - bar.offsetHeight - 4) - wrap.top) + 'px';
+  const h = $('wl-imgh');
+  h.style.left = (Math.min(r.right, er.right - 12) - wrap.left - 9) + 'px';
+  h.style.top = (Math.min(r.bottom, er.bottom - 12) - wrap.top - 9) + 'px';
+  const w = wlImg.clientWidth, nat = wlImg.naturalWidth || w;   // 테두리 빼고
+  $('wl-imgw').textContent = `${w}px · ${Math.round(w / nat * 100)}%`;
+  bar.querySelectorAll('[data-wlw]').forEach(b => {
+    const v = b.dataset.wlw, want = v === 'fit' ? wlMaxW() : +v * nat;
+    b.classList.toggle('on', v === '1' ? !wlImg.style.width : v !== 'del' && !!wlImg.style.width && Math.abs(want - parseInt(wlImg.style.width)) <= 2);
+  });
+}
+function wlSetW(w) {
+  if (!wlImg) return;
+  if (w == null) wlImg.style.removeProperty('width');
+  else wlImg.style.width = Math.round(Math.max(40, Math.min(w, wlMaxW()))) + 'px';
+  if (!wlImg.getAttribute('style')) wlImg.removeAttribute('style');
+  requestAnimationFrame(wlPlaceBar);
+}
+$('wl-f-content').addEventListener('click', e => {
+  if (!wlCan) return;
+  wlSelImg(e.target.nodeName === 'IMG' ? e.target : null);
+});
+$('wl-f-content').addEventListener('scroll', wlPlaceBar);
+$('wl-f-content').addEventListener('input', () => { if (wlImg && !wlImg.isConnected) wlSelImg(null); else wlPlaceBar(); });
+// 그림을 고른 채 Delete · Backspace 를 누르면 그림 빼기, 다른 글쇠는 고르기만 풀기
+$('wl-f-content').addEventListener('keydown', e => {
+  if (!wlImg) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); const n = wlImg.nextSibling; wlImg.remove(); if (n?.nodeName === 'BR') n.remove(); wlSelImg(null); return; }
+  wlSelImg(null);
+});
+$('wl-imgbar').addEventListener('mousedown', e => e.preventDefault());   // 편집기 커서를 잃지 않게
+$('wl-imgbar').addEventListener('click', e => {
+  const v = e.target.dataset.wlw;
+  if (!v || !wlImg) return;
+  if (v === 'del') { const n = wlImg.nextSibling; wlImg.remove(); if (n?.nodeName === 'BR') n.remove(); wlSelImg(null); return; }
+  if (v === '1') return wlSetW(null);
+  wlSetW(v === 'fit' ? wlMaxW() : +v * (wlImg.naturalWidth || wlImg.clientWidth));
+});
+// 손잡이 끌기: 가로 길이만 바꾸고 세로는 비율대로
+$('wl-imgh').addEventListener('pointerdown', e => {
+  if (!wlImg) return;
+  e.preventDefault();
+  const h = e.currentTarget, x0 = e.clientX, w0 = wlImg.clientWidth;
+  h.setPointerCapture(e.pointerId);
+  const move = ev => wlSetW(w0 + ev.clientX - x0);
+  const up = () => { h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
+  h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+});
+window.addEventListener('resize', wlPlaceBar);
 $('wl-form').onsubmit = async ev => {
   ev.preventDefault();
   const content = wlGetEditor();
@@ -4509,7 +4596,7 @@ $('wl-form').onsubmit = async ev => {
   b.disabled = true;
   try {
     // 작업내용에 남아 있는 새 그림만 올린다
-    const used = [...wlNewImgs].filter(([ref]) => content.includes(`[[img:${ref}]]`));
+    const used = [...wlNewImgs].filter(([ref]) => content.includes(`[[img:${ref}]]`) || content.includes(`[[img:${ref}|`));
     if (used.length || wlNewFiles.length) b.textContent = '올리는 중…';
     body.newImages = await Promise.all(used.map(async ([ref, f]) => ({ ref, name: f.name, data: await bdRead(f) })));
     body.newFiles = await Promise.all(wlNewFiles.map(async f => ({ name: f.name, data: await bdRead(f) })));
