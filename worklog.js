@@ -1,7 +1,8 @@
 // 계약외 업무일지: 계약에 없는 사업장 작업을 날짜 · 시간 · 내용으로 기록하는 게시판.
 // 사용자 관리에서 [계약외 사업장 관리 권한]이 체크된 사용자만 볼 수 있고,
 // 사업장은 사업장 관리(네트워크부문 · ITOA)에서 [계약외 사업장]으로 체크한 곳만 고를 수 있다.
-// data/worklog.json = { lastNo, entries: [{ id, no, site, siteName, date, start, end, minutes, workers, workerIds, requester, content, note, images, files, by, created, updated }] }
+// data/worklog.json = { lastNo, entries: [{ id, no, site, siteName, category, date, start, end, minutes, workers, workerIds, workersExtra,
+//   requester, reqMethod, reqDate, content, note, images, files, by, created, updated }] }
 // content 안의 [[img:<id>]] · [[img:<id>|<너비px>]] 는 작업내용에 붙여 넣은 그림 자리 (너비는 사용자가 조절한 크기). 그림 · 첨부파일은 data/worklog/<글 id>/<파일 id>
 const fs = require('fs');
 const path = require('path');
@@ -15,6 +16,9 @@ const OTHER_TYPES = { '.pdf': 'application/pdf', '.txt': 'text/plain; charset=ut
   '.xls': 'application/vnd.ms-excel', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '.doc': 'application/msword',
   '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation', '.ppt': 'application/vnd.ms-powerpoint', '.hwp': 'application/x-hwp', '.csv': 'text/csv; charset=utf-8' };
 const typeOf = name => { const ext = path.extname(name).toLowerCase(); return IMAGE_TYPES[ext] || OTHER_TYPES[ext] || 'application/octet-stream'; };
+// 작업 유형 · 요청 방법
+const TYPES = ['장애 대응', '설치 · 이전', '점검', '교육', '기타'];
+const METHODS = ['메일', '전화', '메신저', '구두', '방문', '공문', '기타'];
 const IMG_TOKEN = /\[\[img:([\w-]{1,24})(?:\|(\d{1,4}))?\]\]/g;
 
 function createWorklog(dataDir) {
@@ -78,6 +82,13 @@ function createWorklog(dataDir) {
     const s = toMin(start), e = toMin(end);
     if (s === null || e === null) fail('작업 시작 · 종료 시간을 입력하세요.');
     if (s === e) fail('시작 시간과 종료 시간이 같습니다.');
+    const category = str(b.category, 20);
+    if (!TYPES.includes(category)) fail('작업 유형을 고르세요.');
+    // 요청 근거: 요청 방법 · 요청일 (비워도 됨)
+    const reqMethod = str(b.reqMethod, 20);
+    if (reqMethod && !METHODS.includes(reqMethod)) fail('요청 방법을 목록에서 고르세요.');
+    const reqDate = str(b.reqDate, 10);
+    if (reqDate && (!/^\d{4}-\d{2}-\d{2}$/.test(reqDate) || isNaN(Date.parse(reqDate)))) fail('요청일 형식이 올바르지 않습니다.');
     // 작업자: 그 사업장 담당자 중에서 고른 사람 + 직접 적은 이름
     const members = site ? site.members : [];
     const workerIds = [...new Set((Array.isArray(b.workerIds) ? b.workerIds : []).map(String))].filter(x => members.some(m => m.empNo === x) || prev?.workerIds?.includes(x)).slice(0, 30);
@@ -85,7 +96,7 @@ function createWorklog(dataDir) {
     const extra = str(b.workersExtra, MAX_SHORT);
     const workers = [...workerIds.map(nameOf).filter(Boolean), ...(extra ? [extra] : [])].join(', ');
     return {
-      site: b.site, siteName: site ? site.name : prev.siteName,
+      site: b.site, siteName: site ? site.name : prev.siteName, category, reqMethod, reqDate,
       date, start, end, minutes: e > s ? e - s : e + 1440 - s,   // 종료가 시작보다 이르면 다음 날 끝난 작업
       workers, workerIds, workersExtra: extra, requester: str(b.requester, MAX_SHORT), note: str(b.note, 1000),
     };
@@ -115,7 +126,66 @@ function createWorklog(dataDir) {
     x.content = content; x.images = images; x.files = files;
   }
 
+  // 월간 내역서 (내부관리용): month = 'YYYY-MM', siteKey = '' 이면 전체 사업장
+  async function monthXlsx(month, siteKey, sites) {
+    const ExcelJS = require('exceljs');
+    const { imgSize, fit } = require('./imgsize.js');
+    const nameOf = e => sites.find(x => x.key === e.site)?.name || e.siteName || '';
+    const rows = entries.filter(e => e.date.startsWith(month) && (!siteKey || e.site === siteKey))
+      .sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'ko') || a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+    const H = m => Math.round(m / 6) / 10;
+    const text = c => String(c || '').replace(IMG_TOKEN, '[그림]').replace(/\n{3,}/g, '\n\n').trim();
+    const wb = new ExcelJS.Workbook();
+    const thin = { style: 'thin', color: { argb: 'FFBFBFBF' } };
+    const box = c => { c.border = { top: thin, left: thin, bottom: thin, right: thin }; };
+    const headRow = r => r.eachCell(c => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F5F66' } }; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; box(c); });
+    const siteLabel = siteKey ? nameOf({ site: siteKey }) : '전체 사업장';
+
+    // 1. 요약
+    const ws = wb.addWorksheet('요약');
+    ws.columns = [{ width: 26 }, { width: 10 }, { width: 12 }, ...TYPES.map(() => ({ width: 12 }))];
+    ws.addRow(['계약외 업무 월간 내역서 (내부관리용)']).font = { bold: true, size: 15 };
+    ws.addRow([`대상: ${month.replace('-', '년 ')}월 · ${siteLabel}`]);
+    ws.addRow([`만든 날: ${new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}`]).font = { color: { argb: 'FF808080' } };
+    ws.addRow([]);
+    headRow(ws.addRow(['사업장', '건수', '작업시간(h)', ...TYPES.map(t => `${t}(h)`)]));
+    const bySite = new Map();
+    rows.forEach(e => { const k = nameOf(e); const v = bySite.get(k) || { n: 0, m: 0, t: {} }; v.n++; v.m += e.minutes; if (e.category) v.t[e.category] = (v.t[e.category] || 0) + e.minutes; bySite.set(k, v); });
+    for (const [k, v] of bySite) ws.addRow([k, v.n, H(v.m), ...TYPES.map(t => v.t[t] ? H(v.t[t]) : '')]).eachCell({ includeEmpty: true }, box);
+    const tot = ws.addRow(['합계', rows.length, H(rows.reduce((a, e) => a + e.minutes, 0)), ...TYPES.map(t => { const m = rows.filter(e => e.category === t).reduce((a, e) => a + e.minutes, 0); return m ? H(m) : ''; })]);
+    tot.eachCell({ includeEmpty: true }, c => { box(c); c.font = { bold: true }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF3F0EA' } }; });
+    if (!rows.length) ws.addRow(['이 달에 기록된 계약외 업무가 없습니다.']);
+
+    // 2. 상세 내역 (그림은 오른쪽 칸에 3개까지 나란히)
+    const wd = wb.addWorksheet('상세 내역');
+    const cols = [['번호', 7], ['작업일자', 12], ['사업장', 20], ['작업 유형', 11], ['시작', 7], ['종료', 7], ['작업시간(h)', 10], ['작업자', 18], ['요청자', 14], ['요청 방법', 10], ['요청일', 12], ['작업내용', 60], ['비고', 20], ['첨부파일', 24], ['작성자', 10], ['그림', 34]];
+    wd.columns = cols.map(([, w]) => ({ width: w }));
+    headRow(wd.addRow(cols.map(([h]) => h)));
+    wd.views = [{ state: 'frozen', ySplit: 1 }];
+    for (const e of rows) {
+      const t = text(e.content);
+      const r = wd.addRow([e.no, e.date, nameOf(e), e.category || '', e.start, e.end, H(e.minutes), e.workers || '', e.requester || '', e.reqMethod || '', e.reqDate || '', t, e.note || '', (e.files || []).map(f => f.name).join('\n'), e.by.name, (e.images || []).length > 3 ? `그림 ${e.images.length}개 중 3개` : '']);
+      r.eachCell({ includeEmpty: true }, c => { box(c); c.alignment = { vertical: 'top', wrapText: true }; });
+      let hPt = Math.min(400, 15 * Math.max(t.split('\n').length, (e.files || []).length, 1) + 6), placed = 0;
+      for (const f of (e.images || []).slice(0, 3)) {
+        try {
+          const ext = { 'image/png': 'png', 'image/jpeg': 'jpeg', 'image/gif': 'gif' }[f.type];
+          if (!ext) continue;
+          const buf = fs.readFileSync(path.join(dirOf(e.id), f.id));
+          const sz = fit(imgSize(buf), 230, 150);
+          wd.addImage(wb.addImage({ buffer: buf, extension: ext }), { tl: { col: cols.length - 1 + placed + 0.05, row: r.number - 1 + 0.05 }, ext: { width: sz.w, height: sz.h }, editAs: 'oneCell' });
+          hPt = Math.max(hPt, sz.h * 0.75 + 8);
+          placed++;
+        } catch { /* 읽을 수 없는 그림은 건너뜀 */ }
+      }
+      r.height = Math.min(409, hPt);
+    }
+    wd.getColumn(cols.length + 1).width = 34; wd.getColumn(cols.length + 2).width = 34;
+    return { buf: await wb.xlsx.writeBuffer(), count: rows.length, siteLabel };
+  }
+
   return {
+    TYPES, METHODS, monthXlsx,
     sitesOf,
     list: () => entries,
     // 내려받기: 그 글에 등록된 그림 · 파일만

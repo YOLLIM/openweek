@@ -412,13 +412,24 @@
   /* 계약외 업무일지 */
   .wl-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
   .wl-bar select, .wl-bar input[type=date] { padding: 6px 8px; font-size: 13px; }
-  .wl-bar .bd-search { flex: 1 1 220px; }
+  .wl-bar .bd-search { flex: 1 1 150px; min-width: 150px; }
   .wl-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
   .wl-tile { background: #fff; border: 1px solid #ebe3d6; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(60,40,20,.05); }
   .wl-tile .n { font-size: 26px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; color: #1d2433; }
   .wl-tile .n small { font-size: 14px; font-weight: 700; color: var(--muted); margin-left: 2px; }
   .wl-tile .l { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .wl-grid { display: grid; grid-template-columns: 1.2fr 1.4fr 1fr; gap: 14px; margin-bottom: 18px; }
+  .wl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+  .wl-type { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 7px; margin-top: 4px; background: #f3efe8; color: #6b4e16; white-space: nowrap; }
+  .wl-type.t0 { background: #fde8e8; color: #b42318; } .wl-type.t1 { background: #e8f1fd; color: #1d4ed8; } .wl-type.t2 { background: #e7f6f2; color: #0f766e; } .wl-type.t3 { background: #f3e8ff; color: #7e22ce; }
+  .wl-req { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  #wm-dlg { width: 520px; max-width: calc(100vw - 20px); padding: 0; overflow: hidden; background: #fbf9f6; }
+  #wm-dlg .rm-head h3 .ic { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+  .wm-body { padding: 18px 22px 8px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px 14px; }
+  .wm-body label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: #4b5563; }
+  .wm-body input, .wm-body select { font-size: 14px; padding: 7px 9px; }
+  .wm-sum { grid-column: 1 / -1; background: #fff; border: 1px solid #ebe3d6; border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.7; }
+  .wm-sum b { font-variant-numeric: tabular-nums; }
+  #wm-dlg .rm-foot { justify-content: flex-end; }
   @media (max-width: 1100px) { .wl-grid { grid-template-columns: 1fr; } }
   .wl-grid .st-card { margin-bottom: 0; }
   .wl-grid h4 { margin: 0 0 12px; font-size: 14px; }
@@ -1255,7 +1266,9 @@
         기간 <select id="wl-period"><option value="month">이번 달</option><option value="prev">지난 달</option><option value="year">올해</option><option value="all">전체</option><option value="custom">직접 지정</option></select>
         <span id="wl-custom" class="hidden"><input type="date" id="wl-from"> ~ <input type="date" id="wl-to"></span>
         사업장 <select id="wl-site"></select>
+        유형 <select id="wl-type"><option value="">전체</option></select>
         <div class="wk-search bd-search"><svg class="i" style="color:#888"><use href="#i-search"/></svg><input id="wl-q" placeholder="작업내용 · 작업자 · 요청자 검색" autocomplete="off"></div>
+        <button id="wl-month" title="한 달 동안의 계약외 업무를 사업장별로 정리한 내부관리용 내역서 (엑셀 · 인쇄)">📄 월간 내역서</button>
         <button id="wl-csv" title="지금 조건에 맞는 업무일지를 엑셀에서 열 수 있는 CSV로 내려받습니다">⬇ 엑셀(CSV)</button>
         <button class="teal" id="wl-new"><svg class="i"><use href="#i-plus"/></svg>업무일지 쓰기</button>
       </div>
@@ -1360,7 +1373,8 @@
       <div class="sub" id="wl-sub"></div>
     </div>
     <div class="wl-form">
-      <label class="full"><span>사업장 <b>*</b></span><select id="wl-f-site" required></select></label>
+      <label><span>사업장 <b>*</b></span><select id="wl-f-site" required></select></label>
+      <label><span>작업 유형 <b>*</b></span><select id="wl-f-type" required></select></label>
       <label><span>작업일자 <b>*</b></span><input type="date" id="wl-f-date" required></label>
       <label><span>작업시간 <b>*</b></span><span class="wl-time"><input type="time" id="wl-f-start" required> ~ <input type="time" id="wl-f-end" required></span></label>
       <div class="wl-dur" id="wl-f-dur"></div>
@@ -1368,7 +1382,11 @@
         <div class="wl-mems" id="wl-f-mems"></div>
         <input id="wl-f-workers" maxlength="100" placeholder="그 밖의 작업자가 있으면 직접 적으세요 (예: 협력사 홍길동)"></div>
       <label>요청자<input id="wl-f-requester" maxlength="100" placeholder="예: 고객사 담당자"></label>
-      <label>비고<input id="wl-f-note" maxlength="1000"></label>
+      <div class="wl-time" style="gap:14px;align-items:stretch">
+        <label style="flex:1">요청 방법<select id="wl-f-method"></select></label>
+        <label style="flex:1">요청일<input type="date" id="wl-f-reqdate"></label>
+      </div>
+      <label class="full">비고<input id="wl-f-note" maxlength="1000" placeholder="요청 메일 등 근거 자료는 아래 [📎 파일 추가]로 첨부하세요"></label>
       <div class="blk"><div class="hd"><span>작업내용 <b>*</b></span><span class="muted" id="wl-f-imghint">화면 캡처 등 그림은 Ctrl+V 로 바로 붙여 넣을 수 있습니다</span>
         <span style="flex:1"></span><label class="bd-pick" id="wl-f-imgbtn" style="padding:4px 10px;font-size:12px"><input type="file" id="wl-f-img" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp" multiple hidden>🖼 그림 넣기</label></div>
         <div class="wl-edwrap"><div class="wl-editor" id="wl-f-content" contenteditable="true" data-ph="작업한 내용을 적어 주세요. 그림은 붙여넣기(Ctrl+V)로 넣을 수 있습니다. 넣은 그림을 누르면 크기를 바꿀 수 있습니다." role="textbox" aria-multiline="true"></div>
@@ -1386,6 +1404,22 @@
       <button type="submit" class="teal" id="wl-save">저장</button>
     </div>
   </form>
+</dialog>
+<dialog id="wm-dlg" aria-labelledby="wm-title">
+  <div class="rm-head">
+    <h3 id="wm-title"><span class="ic">📄</span>계약외 업무 월간 내역서</h3>
+    <div class="sub">내부관리용 · 한 달 동안의 계약외 업무를 사업장별로 정리합니다.</div>
+  </div>
+  <div class="wm-body">
+    <label>월<input type="month" id="wm-month"></label>
+    <label>사업장<select id="wm-site"></select></label>
+    <div class="wm-sum" id="wm-sum"></div>
+  </div>
+  <div class="rm-foot">
+    <button type="button" id="wm-close">닫기</button>
+    <button type="button" id="wm-print">🖨 인쇄 / PDF</button>
+    <button type="button" class="teal" id="wm-xlsx">⬇ 엑셀 내려받기</button>
+  </div>
 </dialog>
 <dialog id="sd-dlg" aria-labelledby="sd-title">
   <div class="rm-head">
@@ -4239,12 +4273,18 @@ function drawStats() {
 
 // ---------- 계약외 업무일지관리 ----------
 let wlEntries = [], wlSites = [], wlPage = 1, wlEdit = null, wlLoaded = false;
+let wlTypes = ['장애 대응', '설치 · 이전', '점검', '교육', '기타'], wlMethods = ['메일', '전화', '메신저', '구두', '방문', '공문', '기타'];
+const wlCat = e => e.category || '미분류';
+const wlTypeTag = e => `<span class="wl-type t${wlTypes.indexOf(e.category)}">${esc(wlCat(e))}</span>`;
+const wlReqText = e => [e.reqMethod, e.reqDate && `${e.reqDate.slice(5).replace('-', '/')} 요청`].filter(Boolean).join(' · ');
 const WL_PAGE = 20;
 async function wlApi(body) {
   const res = await fetch('/api/worklog', body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
   const j = await res.json();
   if (!res.ok) throw new Error(j.error);
   wlEntries = j.entries || []; wlSites = j.sites || []; wlLoaded = true;
+  if (j.types) wlTypes = j.types;
+  if (j.methods) wlMethods = j.methods;
   return j;
 }
 async function renderWorklog() {
@@ -4276,9 +4316,10 @@ const wlFileUrl = (eid, f, dl) => `/api/worklog/file/${eid}/${f.id}?t=${encodeUR
 const wlSort = list => list.slice().sort((a, b) => b.date.localeCompare(a.date) || b.start.localeCompare(a.start) || b.no - a.no);
 // 사업장 · 검색어 조건 (기간 제외: 월별 추이는 기간과 관계없이 최근 12개월)
 function wlMatch(e) {
-  const site = $('wl-site').value, q = $('wl-q').value.trim().toLowerCase();
+  const site = $('wl-site').value, q = $('wl-q').value.trim().toLowerCase(), type = $('wl-type').value;
   if (site && e.site !== site) return false;
-  if (q && !`${wlText(e.content)} ${e.workers} ${e.requester} ${e.note} ${e.by.name} ${wlSiteName(e)}`.toLowerCase().includes(q)) return false;
+  if (type && wlCat(e) !== type) return false;
+  if (q && !`${wlText(e.content)} ${e.workers} ${e.requester} ${e.reqMethod || ''} ${wlCat(e)} ${e.note} ${e.by.name} ${wlSiteName(e)}`.toLowerCase().includes(q)) return false;
   return true;
 }
 function wlFiltered() {
@@ -4292,6 +4333,8 @@ function drawWorklog() {
   const keys = [...wlSites.map(s => [s.key, s.name + (s.active ? '' : ' (사용 중지)')])];
   wlEntries.forEach(e => { if (!keys.some(k => k[0] === e.site)) keys.push([e.site, (e.siteName || '삭제된 사업장') + ' (계약외 해제)']); });
   $('wl-site').innerHTML = '<option value="">전체</option>' + keys.map(([k, n]) => `<option value="${esc(k)}" ${k === cur ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  const curT = $('wl-type').value, types = [...wlTypes, ...(wlEntries.some(e => !e.category) ? ['미분류'] : [])];
+  $('wl-type').innerHTML = '<option value="">전체</option>' + types.map(t => `<option ${t === curT ? 'selected' : ''}>${esc(t)}</option>`).join('');
   const rows = wlFiltered();
   drawWorklogDash(rows);
   // 게시판
@@ -4300,9 +4343,9 @@ function drawWorklog() {
   const pageRows = rows.slice((wlPage - 1) * WL_PAGE, wlPage * WL_PAGE);
   $('wl-count').textContent = `${rows.length}건 · ${wlHours(rows.reduce((t, e) => t + e.minutes, 0))}`;
   $('wl-table').innerHTML = '<tr><th style="width:60px">번호</th><th style="width:110px">작업일자</th><th>사업장</th><th style="width:150px">작업시간</th><th>작업내용</th><th>작업자</th><th style="width:90px">작성자</th></tr>'
-    + (pageRows.length ? pageRows.map(e => `<tr data-wl="${esc(e.id)}"><td>${e.no}</td><td style="white-space:nowrap">${esc(e.date)} (${'일월화수목금토'[new Date(e.date + 'T00:00').getDay()]})</td><td>${wlSiteTag(e)}</td>
+    + (pageRows.length ? pageRows.map(e => `<tr data-wl="${esc(e.id)}"><td>${e.no}</td><td style="white-space:nowrap">${esc(e.date)} (${'일월화수목금토'[new Date(e.date + 'T00:00').getDay()]})</td><td>${wlSiteTag(e)}<br>${wlTypeTag(e)}</td>
         <td style="white-space:nowrap">${esc(e.start)} ~ ${esc(e.end)}<div class="muted" style="font-size:12px">${wlHours(e.minutes)}</div></td>
-        <td class="wl-c"><div class="x">${esc(wlText(e.content))}</div>${e.images?.length || e.files?.length ? `<div class="wl-cnt" style="margin:3px 0 0">${e.images?.length ? `🖼 그림 ${e.images.length}` : ''}${e.images?.length && e.files?.length ? ' · ' : ''}${e.files?.length ? `📎 첨부 ${e.files.length}` : ''}</div>` : ''}${e.requester ? `<div class="muted" style="font-size:12px;margin-top:3px">요청: ${esc(e.requester)}</div>` : ''}</td>
+        <td class="wl-c"><div class="x">${esc(wlText(e.content))}</div>${e.images?.length || e.files?.length ? `<div class="wl-cnt" style="margin:3px 0 0">${e.images?.length ? `🖼 그림 ${e.images.length}` : ''}${e.images?.length && e.files?.length ? ' · ' : ''}${e.files?.length ? `📎 첨부 ${e.files.length}` : ''}</div>` : ''}${e.requester || e.reqMethod || e.reqDate ? `<div class="wl-req">요청: ${esc([e.requester, wlReqText(e)].filter(Boolean).join(' · '))}</div>` : ''}</td>
         <td>${esc(e.workers || '')}</td><td style="white-space:nowrap">${esc(e.by.name)}</td></tr>`).join('')
       : `<tr><td colspan="7" class="muted" style="text-align:center;padding:34px">${!wlLoaded ? '불러오는 중…' : wlEntries.length ? '조건에 맞는 업무일지가 없습니다.' : wlSites.length ? '아직 작성된 업무일지가 없습니다. [업무일지 쓰기]로 첫 기록을 남겨 주세요.' : '계약외 사업장이 없습니다. 관리자가 사업장 관리에서 [계약외 사업장]을 체크하면 쓸 수 있습니다.'}</td></tr>`);
   $('wl-pager').innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<button class="sm${i + 1 === wlPage ? ' on' : ''}" data-wlp="${i + 1}">${i + 1}</button>`).join('') : '';
@@ -4310,10 +4353,11 @@ function drawWorklog() {
 // 대시보드: 지금 조건(기간 · 사업장 · 검색어)의 합계 + 사업장별 · 월별(최근 12개월) · 작성자별
 function drawWorklogDash(rows) {
   const total = rows.reduce((t, e) => t + e.minutes, 0);
-  const bySite = new Map(), byWho = new Map();
+  const bySite = new Map(), byWho = new Map(), byType = new Map();
   rows.forEach(e => {
     const s = bySite.get(e.site) || { name: wlSiteName(e), m: 0, n: 0 }; s.m += e.minutes; s.n++; bySite.set(e.site, s);
     const w = byWho.get(e.by.empNo) || { name: e.by.name, m: 0, n: 0 }; w.m += e.minutes; w.n++; byWho.set(e.by.empNo, w);
+    const t = byType.get(wlCat(e)) || { name: wlCat(e), m: 0, n: 0 }; t.m += e.minutes; t.n++; byType.set(wlCat(e), t);
   });
   const days = new Set(rows.map(e => e.date)).size;
   const tile = (n, unit, l) => `<div class="wl-tile"><div class="n">${n}<small>${unit}</small></div><div class="l">${l}</div></div>`;
@@ -4340,13 +4384,14 @@ function drawWorklogDash(rows) {
     </div>
     <div class="wl-grid">
       <div class="st-card"><h4>사업장별 작업시간</h4>${hbars(bySite, x => `${wlHnum(x.m)}h · ${x.n}건`)}</div>
+      <div class="st-card"><h4>작업 유형별</h4>${hbars(byType, x => `${wlHnum(x.m)}h · ${x.n}건 · ${total ? Math.round(x.m / total * 100) : 0}%`)}</div>
       <div class="st-card"><h4>월별 작업시간 <span class="muted" style="font-size:12px;font-weight:500">최근 12개월${$('wl-site').value ? ' · 고른 사업장' : ''}</span></h4>
         <div class="wl-cols">${months.map(k => { const v = mm.get(k); return `<div class="c${k === cur ? ' now' : ''}" title="${k} · ${wlHours(v)}">${v ? `<em>${wlHnum(v)}</em>` : ''}<i style="height:${v / mmax * 82}%"></i></div>`; }).join('')}</div>
         <div class="wl-axis">${months.map(k => `<span>${+k.slice(5)}월</span>`).join('')}</div></div>
       <div class="st-card"><h4>작성자별</h4>${hbars(byWho, x => `${x.n}건 · ${wlHnum(x.m)}h`)}</div>
     </div>`;
 }
-['wl-period', 'wl-site', 'wl-from', 'wl-to'].forEach(id => $(id).addEventListener('change', () => { wlPage = 1; drawWorklog(); }));
+['wl-period', 'wl-site', 'wl-type', 'wl-from', 'wl-to'].forEach(id => $(id).addEventListener('change', () => { wlPage = 1; drawWorklog(); }));
 $('wl-q').addEventListener('input', () => { wlPage = 1; drawWorklog(); });
 $('wl-pager').addEventListener('click', e => { const p = e.target.dataset.wlp; if (p) { wlPage = +p; drawWorklog(); $('wl-count').parentElement.scrollIntoView(); } });
 $('wl-table').addEventListener('click', e => { const tr = e.target.closest('tr[data-wl]'); if (tr) openWorklog(wlEntries.find(x => x.id === tr.dataset.wl)); });
@@ -4490,10 +4535,13 @@ function openWorklog(e) {
   $('wl-f-end').value = e?.end || '';
   $('wl-f-workers').value = e ? (e.workersExtra ?? (e.workerIds ? '' : e.workers || '')) : '';
   $('wl-f-requester').value = e?.requester || '';
+  $('wl-f-type').innerHTML = (e?.category ? '' : '<option value="">유형을 고르세요</option>') + wlTypes.map(t => `<option ${t === e?.category ? 'selected' : ''}>${esc(t)}</option>`).join('');
+  $('wl-f-method').innerHTML = '<option value="">(선택)</option>' + wlMethods.map(t => `<option ${t === e?.reqMethod ? 'selected' : ''}>${esc(t)}</option>`).join('');
+  $('wl-f-reqdate').value = e?.reqDate || '';
   wlSetEditor(e);
   $('wl-f-note').value = e?.note || '';
   $('wl-title-t').textContent = !e ? '계약외 업무일지 쓰기' : wlCan ? `계약외 업무일지 #${e.no} 고치기` : `계약외 업무일지 #${e.no}`;
-  $('wl-sub').textContent = !e ? '사업장 · 작업일자 · 작업시간 · 작업내용은 꼭 입력하세요.' : wlCan ? '내용을 고친 뒤 [저장]을 누르세요.' : '다른 사람이 쓴 글은 읽기만 할 수 있습니다. 그림을 누르면 크게 볼 수 있습니다.';
+  $('wl-sub').textContent = !e ? '사업장 · 작업 유형 · 작업일자 · 작업시간 · 작업내용은 꼭 입력하세요.' : wlCan ? '내용을 고친 뒤 [저장]을 누르세요.' : '다른 사람이 쓴 글은 읽기만 할 수 있습니다. 그림을 누르면 크게 볼 수 있습니다.';
   $('wl-f-meta').textContent = e ? `작성: ${e.by.name} · ${new Date(e.created).toLocaleString('ko-KR')}${e.updated ? ` · 수정: ${new Date(e.updated).toLocaleString('ko-KR')}` : ''}` : '';
   $('wl-form').querySelectorAll('input,select,textarea').forEach(x => { x.disabled = !wlCan; });
   $('wl-f-content').contentEditable = wlCan ? 'true' : 'false';
@@ -4588,8 +4636,9 @@ $('wl-form').onsubmit = async ev => {
   const content = wlGetEditor();
   const body = { action: wlEdit ? 'update' : 'add', id: wlEdit?.id, site: $('wl-f-site').value, date: $('wl-f-date').value, start: $('wl-f-start').value, end: $('wl-f-end').value,
     workerIds: [...document.querySelectorAll('#wl-f-mems input:checked')].map(x => x.value), workersExtra: $('wl-f-workers').value,
-    requester: $('wl-f-requester').value, content, note: $('wl-f-note').value, keepFiles: [...wlKeep] };
+    requester: $('wl-f-requester').value, category: $('wl-f-type').value, reqMethod: $('wl-f-method').value, reqDate: $('wl-f-reqdate').value, content, note: $('wl-f-note').value, keepFiles: [...wlKeep] };
   if (!body.site) return alert('사업장을 고르세요.');
+  if (!body.category) return alert('작업 유형을 고르세요.');
   if (!wlText(content) && !WL_IMG.test(content)) return alert('작업내용을 입력하세요.');
   WL_IMG.lastIndex = 0;
   const b = $('wl-save'), label = b.textContent;
@@ -4612,12 +4661,96 @@ $('wl-del').onclick = async () => {
   if (!wlEdit || !confirm(`업무일지 #${wlEdit.no} (${wlEdit.date} ${wlSiteName(wlEdit)})를 삭제할까요?\n그림 · 첨부파일도 함께 지워지며 되돌릴 수 없습니다.`)) return;
   try { await wlApi({ action: 'delete', id: wlEdit.id }); $('wl-dlg').close(); drawWorklog(); } catch (err) { alert(err.message); }
 };
+// 월간 내역서 (내부관리용): 엑셀은 서버에서, 인쇄 화면은 여기서 만든다
+const wmRows = () => {
+  const m = $('wm-month').value, site = $('wm-site').value;
+  return wlEntries.filter(e => m && e.date.startsWith(m) && (!site || e.site === site))
+    .sort((a, b) => wlSiteName(a).localeCompare(wlSiteName(b), 'ko') || a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+};
+function wmDraw() {
+  const rows = wmRows(), total = rows.reduce((a, e) => a + e.minutes, 0);
+  const sites = new Set(rows.map(e => e.site)).size;
+  const byType = wlTypes.map(t => [t, rows.filter(e => wlCat(e) === t).reduce((a, e) => a + e.minutes, 0)]).filter(x => x[1]);
+  $('wm-sum').innerHTML = rows.length
+    ? `<b>${rows.length}건</b> · 작업시간 <b>${wlHours(total)}</b> · 사업장 <b>${sites}곳</b><br><span class="muted">${byType.map(([t, m]) => `${esc(t)} ${wlHnum(m)}h`).join(' · ')}</span>`
+    : '<span class="muted">이 달에 기록된 계약외 업무가 없습니다.</span>';
+  $('wm-xlsx').disabled = $('wm-print').disabled = !rows.length;
+}
+$('wl-month').onclick = () => {
+  const now = toISO(new Date()).slice(0, 7);
+  const [from] = wlRange();
+  $('wm-month').value = ['prev', 'custom'].includes($('wl-period').value) && from ? from.slice(0, 7) : now;
+  $('wm-site').innerHTML = $('wl-site').innerHTML;
+  $('wm-site').value = $('wl-site').value;
+  wmDraw();
+  $('wm-dlg').showModal();
+};
+['wm-month', 'wm-site'].forEach(id => $(id).addEventListener('change', wmDraw));
+$('wm-close').onclick = () => $('wm-dlg').close();
+$('wm-xlsx').onclick = e => {
+  const m = $('wm-month').value, site = $('wm-site').value;
+  const label = site ? $('wm-site').selectedOptions[0].textContent.replace(/\s*\(.*\)$/, '') : '전체 사업장';
+  downloadFile(`/api/worklog/xlsx?month=${m}&site=${encodeURIComponent(site)}`, `계약외업무_월간내역서_${m}_${label.replace(/[\\/:*?"<>|\s]+/g, '_')}.xlsx`, e.currentTarget);
+};
+// 인쇄 화면: 새 창에 요약표 + 사업장별 상세 (그림 포함)
+$('wm-print').onclick = () => {
+  const rows = wmRows(), m = $('wm-month').value, site = $('wm-site').value;
+  if (!rows.length) return;
+  const label = site ? $('wm-site').selectedOptions[0].textContent.replace(/\s*\(.*\)$/, '') : '전체 사업장';
+  const H = x => wlHnum(x);
+  const groups = [];
+  rows.forEach(e => { let g = groups.find(x => x.site === e.site); if (!g) groups.push(g = { site: e.site, name: wlSiteName(e), list: [] }); g.list.push(e); });
+  const sumRow = (name, list, cls = '') => `<tr class="${cls}"><td class="l">${esc(name)}</td><td>${list.length}</td><td>${H(list.reduce((a, e) => a + e.minutes, 0))}</td>${wlTypes.map(t => { const v = list.filter(e => wlCat(e) === t).reduce((a, e) => a + e.minutes, 0); return `<td>${v ? H(v) : ''}</td>`; }).join('')}</tr>`;
+  const content = e => {
+    const c = String(e.content || ''); let html = '', last = 0;
+    for (const x of c.matchAll(WL_IMG)) {
+      html += esc(c.slice(last, x.index));
+      const f = (e.images || []).find(y => y.id === x[1]);
+      if (f) html += `<img src="${location.origin}${wlFileUrl(e.id, f)}" alt="" style="${x[2] ? `width:${Math.min(+x[2], 640)}px` : 'max-height:320px'}">`;
+      last = x.index + x[0].length;
+      if (f && c[last] === '\n') last++;
+    }
+    return html + esc(c.slice(last));
+  };
+  const detail = g => `<h2>${esc(g.name)} <small>${g.list.length}건 · ${wlHours(g.list.reduce((a, e) => a + e.minutes, 0))}</small></h2>
+    <table class="d"><colgroup><col style="width:44px"><col style="width:92px"><col style="width:76px"><col style="width:96px"><col><col style="width:150px"></colgroup>
+    <tr><th>번호</th><th>작업일자</th><th>유형</th><th>작업시간</th><th>작업내용</th><th>작업자 · 요청</th></tr>
+    ${g.list.map(e => `<tr><td>${e.no}</td><td>${esc(e.date)} (${'일월화수목금토'[new Date(e.date + 'T00:00').getDay()]})</td><td>${esc(wlCat(e))}</td><td>${esc(e.start)}~${esc(e.end)}<br><b>${wlHours(e.minutes)}</b></td>
+      <td class="c">${content(e)}${e.note ? `<div class="n">비고: ${esc(e.note)}</div>` : ''}${e.files?.length ? `<div class="n">첨부: ${e.files.map(f => esc(f.name)).join(', ')}</div>` : ''}</td>
+      <td class="l">${esc(e.workers || '')}${e.requester || e.reqMethod || e.reqDate ? `<div class="n">요청: ${esc([e.requester, e.reqMethod, e.reqDate].filter(Boolean).join(' · '))}</div>` : ''}<div class="n">작성: ${esc(e.by.name)}</div></td></tr>`).join('')}
+    </table>`;
+  const w = window.open('', '_blank');
+  if (!w) return alert('새 창이 막혀 있습니다. 브라우저에서 팝업을 허용해 주세요.');
+  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>계약외업무_월간내역서_${m}_${esc(label)}</title><style>
+    @page { size: A4 landscape; margin: 12mm; }
+    body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; color: #1d2433; font-size: 12px; margin: 0; padding: 18px; }
+    h1 { font-size: 20px; margin: 0 0 4px; } .meta { color: #6b7280; margin-bottom: 14px; }
+    .tag { display: inline-block; background: #fff4e5; color: #9a4b00; border: 1px solid #f3c58a; border-radius: 6px; padding: 1px 8px; font-size: 11px; font-weight: 700; margin-left: 8px; vertical-align: middle; }
+    h2 { font-size: 15px; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #1f5f66; } h2 small { font-size: 12px; color: #6b7280; font-weight: 500; margin-left: 6px; }
+    table { border-collapse: collapse; width: 100%; } th, td { border: 1px solid #c9ced6; padding: 6px 7px; vertical-align: top; text-align: center; }
+    th { background: #1f5f66; color: #fff; font-weight: 700; } td.l { text-align: left; } td.c { text-align: left; white-space: pre-wrap; word-break: break-all; }
+    table.s td { font-variant-numeric: tabular-nums; } table.s tr.t td { font-weight: 700; background: #f3f0ea; }
+    table.d tr { page-break-inside: avoid; } td.c img { display: block; max-width: 100%; height: auto; margin: 4px 0; border: 1px solid #e5e7eb; }
+    .n { color: #6b7280; font-size: 11px; margin-top: 4px; white-space: normal; }
+    .bar { position: sticky; top: 0; background: #fff; padding: 8px 0 12px; } .bar button { font-size: 14px; padding: 7px 16px; cursor: pointer; }
+    @media print { .bar { display: none; } body { padding: 0; } th { -webkit-print-color-adjust: exact; print-color-adjust: exact; } table.s tr.t td { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  </style></head><body>
+    <div class="bar"><button onclick="print()">🖨 인쇄 / PDF로 저장</button></div>
+    <h1>계약외 업무 월간 내역서<span class="tag">내부관리용</span></h1>
+    <div class="meta">${m.replace('-', '년 ')}월 · ${esc(label)} · 만든 날 ${new Date().toLocaleString('ko-KR')} · 만든 사람 ${esc(me.name)}</div>
+    <table class="s"><tr><th>사업장</th><th>건수</th><th>작업시간(h)</th>${wlTypes.map(t => `<th>${esc(t)}(h)</th>`).join('')}</tr>
+      ${groups.map(g => sumRow(g.name, g.list)).join('')}${sumRow('합계', rows, 't')}</table>
+    ${groups.map(detail).join('')}
+  </body></html>`);
+  w.document.close();
+};
+
 $('wl-csv').onclick = () => {
   const rows = wlFiltered();
   if (!rows.length) return alert('내려받을 업무일지가 없습니다.');
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const lines = [['번호', '작업일자', '사업장', '부문', '시작', '종료', '작업시간(분)', '작업시간(시간)', '작업자', '요청자', '작업내용', '비고', '작성자', '작성 시각'].map(q).join(',')]
-    .concat(rows.map(e => [e.no, e.date, wlSiteName(e), e.site.startsWith('itoa:') ? 'ITOA' : '네트워크부문', e.start, e.end, e.minutes, (e.minutes / 60).toFixed(2), e.workers, e.requester, wlText(e.content, '[그림]'), e.note, e.by.name, new Date(e.created).toLocaleString('ko-KR')].map(q).join(',')));
+  const lines = [['번호', '작업일자', '사업장', '부문', '작업 유형', '시작', '종료', '작업시간(분)', '작업시간(시간)', '작업자', '요청자', '요청 방법', '요청일', '작업내용', '비고', '첨부파일', '작성자', '작성 시각'].map(q).join(',')]
+    .concat(rows.map(e => [e.no, e.date, wlSiteName(e), e.site.startsWith('itoa:') ? 'ITOA' : '네트워크부문', wlCat(e), e.start, e.end, e.minutes, (e.minutes / 60).toFixed(2), e.workers, e.requester, e.reqMethod || '', e.reqDate || '', wlText(e.content, '[그림]'), e.note, (e.files || []).map(f => f.name).join(' / '), e.by.name, new Date(e.created).toLocaleString('ko-KR')].map(q).join(',')));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   const [from, to] = wlRange();

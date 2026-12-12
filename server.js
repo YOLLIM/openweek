@@ -301,7 +301,15 @@ const server = http.createServer(async (req, res) => {
       if (!user.extra) return sendJSON(res, 403, { error: '계약외 업무일지를 볼 권한이 없습니다. 관리자에게 요청하세요.' });
       let out = {};
       if (M === 'POST') try { out = worklog.act(user, await body(req), state.db, auth.roster()); } catch (e) { return sendJSON(res, e.status || 500, { error: e.message }); }
-      return sendJSON(res, 200, { ...out, entries: worklog.list(), sites: worklog.sitesOf(state.db, auth.roster()) });
+      return sendJSON(res, 200, { ...out, entries: worklog.list(), sites: worklog.sitesOf(state.db, auth.roster()), types: worklog.TYPES, methods: worklog.METHODS });
+    }
+    // 계약외 업무 월간 내역서 엑셀 (내부관리용)
+    if (P === '/api/worklog/xlsx' && M === 'GET') {
+      if (!user.extra) return sendJSON(res, 403, { error: '계약외 업무일지를 볼 권한이 없습니다.' });
+      const month = String(url.searchParams.get('month') || '');
+      if (!/^\d{4}-\d{2}$/.test(month)) return sendJSON(res, 400, { error: '월을 고르세요.' });
+      const x = await worklog.monthXlsx(month, String(url.searchParams.get('site') || ''), worklog.sitesOf(state.db, auth.roster()));
+      return sendFile(res, `계약외업무_월간내역서_${month}_${x.siteLabel.replace(/[\\/:*?"<>|\s]+/g, '_')}.xlsx`, XLSX_TYPE, x.buf);
     }
     // 개발구성 (전산개발담당자만, 별도 비밀번호)
     if (P.startsWith('/api/devinfo')) {
