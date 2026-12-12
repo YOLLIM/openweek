@@ -454,6 +454,8 @@
         break;
       case 'site.rename': site().name = name(op.name).trim(); break;
       case 'site.active': site().active = !!op.value; break;
+      // 계약외 사업장: 계약외 업무일지에서 고를 수 있는 사업장
+      case 'site.extra': site().extra = !!op.value; break;
       case 'site.subs': {
         // 세부 구분 목록 [{ id, name }]
         const s = site(), names = new Set();

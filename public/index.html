@@ -409,6 +409,60 @@
   table.v3t tr.v3-tot td { background: #ffff00; font-weight: 800; }
   table.v3t tr.v3-tot td.v3-miss { color: #e00000; }
 
+  /* 계약외 업무일지 */
+  .wl-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+  .wl-bar select, .wl-bar input[type=date] { padding: 6px 8px; font-size: 13px; }
+  .wl-bar .bd-search { flex: 1 1 220px; }
+  .wl-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .wl-tile { background: #fff; border: 1px solid #ebe3d6; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(60,40,20,.05); }
+  .wl-tile .n { font-size: 26px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; color: #1d2433; }
+  .wl-tile .n small { font-size: 14px; font-weight: 700; color: var(--muted); margin-left: 2px; }
+  .wl-tile .l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .wl-grid { display: grid; grid-template-columns: 1.2fr 1.4fr 1fr; gap: 14px; margin-bottom: 18px; }
+  @media (max-width: 1100px) { .wl-grid { grid-template-columns: 1fr; } }
+  .wl-grid .st-card { margin-bottom: 0; }
+  .wl-grid h4 { margin: 0 0 12px; font-size: 14px; }
+  .wl-hb { display: grid; grid-template-columns: minmax(70px, 34%) 1fr auto; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 8px; }
+  .wl-hb .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wl-hb .tr { height: 12px; background: #f0ebe3; border-radius: 99px; overflow: hidden; }
+  .wl-hb .tr i { display: block; height: 100%; background: linear-gradient(90deg, #34c08f, #14a38b); border-radius: 99px; }
+  .wl-hb .v { font-variant-numeric: tabular-nums; color: #4b5563; white-space: nowrap; }
+  .wl-cols { display: flex; align-items: flex-end; gap: 6px; height: 150px; border-bottom: 1px solid #d9d3c9; padding: 0 2px; }
+  .wl-cols .c { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; position: relative; }
+  .wl-cols .c i { display: block; width: 100%; max-width: 34px; background: #14a38b; border-radius: 5px 5px 0 0; min-height: 0; }
+  .wl-cols .c.now i { background: #d4541a; }
+  .wl-cols .c em { font-style: normal; font-size: 10.5px; color: #4b5563; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+  .wl-axis { display: flex; gap: 6px; padding: 0 2px; margin-top: 5px; }
+  .wl-axis span { flex: 1; text-align: center; font-size: 10.5px; color: var(--muted); }
+  .wl-h { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 800; margin: 4px 2px 10px; }
+  .wl-h span { font-size: 12px; font-weight: 600; color: var(--muted); }
+  table.st.wl-table td { vertical-align: top; }
+  table.st.wl-table td.wl-c { text-align: left; white-space: pre-wrap; word-break: break-all; max-width: 520px; }
+  table.st.wl-table td.wl-c .x { max-height: 4.6em; overflow: hidden; }
+  table.st.wl-table tr { cursor: pointer; }
+  .wl-site { display: inline-block; font-size: 12px; font-weight: 700; background: #e7f6f2; color: #0f766e; border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+  .wl-site.itoa { background: #eef0ff; color: #4338ca; }
+  .wl-pager { display: flex; justify-content: center; gap: 4px; margin: 14px 0 30px; }
+  .wl-pager button { min-width: 34px; }
+  .wl-pager button.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  #wl-dlg { width: 620px; max-width: calc(100vw - 20px); padding: 0; overflow: hidden; background: #fbf9f6; }
+  #wl-dlg .rm-head h3 .ic { background: linear-gradient(135deg, #34c08f, #0f766e); }
+  .wl-form { padding: 16px 22px 6px; max-height: 64vh; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .wl-form label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: #4b5563; }
+  .wl-form label.full { grid-column: 1 / -1; }
+  .wl-form label b { color: #c62828; }
+  .wl-form input, .wl-form select, .wl-form textarea { font-size: 14px; padding: 7px 9px; }
+  .wl-form textarea { min-height: 130px; resize: vertical; line-height: 1.55; }
+  .wl-time { display: flex; align-items: center; gap: 6px; }
+  .wl-time input { flex: 1; min-width: 0; }
+  .wl-dur { grid-column: 1 / -1; font-size: 13px; color: #0f766e; font-weight: 700; margin-top: -2px; }
+  .wl-meta { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); }
+  #wl-dlg .rm-foot { justify-content: flex-end; }
+  #wl-dlg .rm-foot .sp { flex: 1; }
+  .ex-ck { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #4b5563; cursor: pointer; white-space: nowrap; border: 1px solid var(--line-soft); border-radius: 7px; padding: 3px 8px; background: #fff; }
+  .ex-ck input { width: auto; margin: 0; }
+  .ex-ck.on { background: #fff4e5; border-color: #f3c58a; color: #9a4b00; font-weight: 700; }
+
   /* 문의 및 제안 게시판 */
   .bd-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .bd-search { flex: 1 1 260px; padding: 4px 8px 4px 14px; }
@@ -672,7 +726,7 @@
   .av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
   .av.lg { width: 40px; height: 40px; font-size: 13px; margin: 0; }
   .us-photo { display: flex; align-items: center; gap: 6px; }
-  #us-table td:nth-child(n+2):nth-child(-n+7), #us-table .badge, #us-table .role { white-space: nowrap; }
+  #us-table td:nth-child(n+2):nth-child(-n+8), #us-table .badge, #us-table .role { white-space: nowrap; }
   select.us-dept { padding: 5px 8px; font-size: 12px; }
   .who-list .av { width: 26px; height: 26px; border-color: var(--side); }
   #peer-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 50; }
@@ -858,6 +912,7 @@
         <a data-view="itoa-list" data-dept="itoa" class="off-dept"><svg class="i"><use href="#i-list"/></svg>보고서 목록</a>
         <a data-view="itoa-wiki" data-dept="itoa" class="off-dept"><svg class="i"><use href="#i-book"/></svg>주간보고 Wiki</a>
         <a data-view="itoa-sites" data-dept="itoa" id="menu-itoa-sites" class="off-dept hidden"><svg class="i"><use href="#i-building"/></svg>사업장 관리</a>
+        <a data-view="worklog" id="menu-worklog" class="hidden"><svg class="i"><use href="#i-month"/></svg>계약외 업무일지관리</a>
         <a data-view="board" id="menu-board" class="hidden"><svg class="i"><use href="#i-chat"/></svg>문의 및 제안</a>
         <a data-view="settings" id="menu-settings" class="hidden"><svg class="i"><use href="#i-gear"/></svg>설정</a>
         <a data-view="users" id="menu-users" class="hidden"><svg class="i"><use href="#i-user"/></svg>사용자 관리</a>
@@ -1162,6 +1217,23 @@
     </section>
 
     <!-- 문의 및 제안 게시판 -->
+    <!-- 계약외 업무일지관리 (계약외 사업장 관리 권한) -->
+    <section class="view hidden" id="view-worklog">
+      <div class="st-sub">계약 범위 밖의 사업장 작업을 기록합니다. 사업장은 사업장 관리에서 [계약외 사업장]으로 체크한 곳만 고를 수 있습니다.</div>
+      <div class="st-card wl-bar">
+        기간 <select id="wl-period"><option value="month">이번 달</option><option value="prev">지난 달</option><option value="year">올해</option><option value="all">전체</option><option value="custom">직접 지정</option></select>
+        <span id="wl-custom" class="hidden"><input type="date" id="wl-from"> ~ <input type="date" id="wl-to"></span>
+        사업장 <select id="wl-site"></select>
+        <div class="wk-search bd-search"><svg class="i" style="color:#888"><use href="#i-search"/></svg><input id="wl-q" placeholder="작업내용 · 작업자 · 요청자 검색" autocomplete="off"></div>
+        <button id="wl-csv" title="지금 조건에 맞는 업무일지를 엑셀에서 열 수 있는 CSV로 내려받습니다">⬇ 엑셀(CSV)</button>
+        <button class="teal" id="wl-new"><svg class="i"><use href="#i-plus"/></svg>업무일지 쓰기</button>
+      </div>
+      <div id="wl-dash"></div>
+      <div class="wl-h">업무일지<span id="wl-count"></span></div>
+      <div class="st-wrap"><table class="st wl-table" id="wl-table"></table></div>
+      <div class="wl-pager" id="wl-pager"></div>
+    </section>
+
     <section class="view hidden" id="view-board">
       <div class="st-sub">사용하면서 궁금한 점이나 개선했으면 하는 점을 남겨 주세요. 새 글이 올라오면 개발담당자에게 메일로 알림이 갑니다.</div>
       <div id="bd-list-wrap">
@@ -1248,6 +1320,31 @@
     <div class="rm-foot"><span class="info" id="sv-info">응답은 전산개발담당자만 봅니다. <span style="color:#e5484d">*</span> 는 꼭 답할 문항입니다.</span>
       <button type="button" id="sv-later">나중에 하기</button>
       <button type="submit" class="teal" id="sv-send">제출</button></div>
+  </form>
+</dialog>
+<dialog id="wl-dlg" aria-labelledby="wl-title">
+  <form id="wl-form" method="dialog">
+    <div class="rm-head">
+      <h3 id="wl-title"><span class="ic">📝</span><span id="wl-title-t">계약외 업무일지 쓰기</span></h3>
+      <div class="sub" id="wl-sub"></div>
+    </div>
+    <div class="wl-form">
+      <label class="full"><span>사업장 <b>*</b></span><select id="wl-f-site" required></select></label>
+      <label><span>작업일자 <b>*</b></span><input type="date" id="wl-f-date" required></label>
+      <label><span>작업시간 <b>*</b></span><span class="wl-time"><input type="time" id="wl-f-start" required> ~ <input type="time" id="wl-f-end" required></span></label>
+      <div class="wl-dur" id="wl-f-dur"></div>
+      <label>작업자<input id="wl-f-workers" maxlength="100" placeholder="예: 홍길동, 김철수"></label>
+      <label>요청자<input id="wl-f-requester" maxlength="100" placeholder="예: 고객사 담당자"></label>
+      <label class="full"><span>작업내용 <b>*</b></span><textarea id="wl-f-content" maxlength="4000" required placeholder="작업한 내용을 적어 주세요"></textarea></label>
+      <label class="full">비고<input id="wl-f-note" maxlength="1000"></label>
+      <div class="wl-meta" id="wl-f-meta"></div>
+    </div>
+    <div class="rm-foot">
+      <button type="button" class="danger" id="wl-del">삭제</button>
+      <span class="sp"></span>
+      <button type="button" id="wl-cancel">닫기</button>
+      <button type="submit" class="teal" id="wl-save">저장</button>
+    </div>
   </form>
 </dialog>
 <dialog id="sd-dlg" aria-labelledby="sd-title">
@@ -1466,7 +1563,9 @@ function rerender() {
   const saved = key && { value: a.value, start: a.selectionStart, end: a.selectionEnd, scroll: a.scrollTop };
   renderChrome();
   // 개발구성은 다른 사용자의 변경과 관계없고 비밀번호 입력 중일 수 있어 다시 그리지 않음 ([새로 고침] 버튼으로)
-  if (view !== 'devinfo') RENDER[view]();
+  // 계약외 업무일지는 서버에서 따로 받아 오므로 보고서 변경 때 다시 받지 않음
+  if (view === 'worklog') drawWorklog();
+  else if (view !== 'devinfo') RENDER[view]();
   drawPeerFields();
   if (!key) return;
   const el = [...document.querySelectorAll('input,textarea,select')].find(x => focusKey(x) === key);
@@ -1510,7 +1609,7 @@ function thisWeekOf(list) {
 }
 
 // ---------- 공통 화면 요소 ----------
-const VIEW_TITLE = { editor: '주간보고 작성', status: '전체 현황', monthly: '월간 보고', list: '보고서 목록', wiki: '주간보고 Wiki', sites: '사업장 관리', settings: '설정', users: '사용자 관리', preview: '미리보기 / 인쇄', itoa: '주간보고 작성', 'itoa-list': '보고서 목록', 'itoa-preview': '미리보기 / 인쇄', 'itoa-sites': '사업장 관리', 'itoa-status': '전체 현황', 'itoa-wiki': '주간보고 Wiki', 'manual-user': '사용자 매뉴얼 · 사용자용', 'manual-admin': '사용자 매뉴얼 · 관리자용', board: '문의 및 제안', stats: '접속 통계', survey: '설문조사', devinfo: '개발구성' };
+const VIEW_TITLE = { editor: '주간보고 작성', status: '전체 현황', monthly: '월간 보고', list: '보고서 목록', wiki: '주간보고 Wiki', sites: '사업장 관리', settings: '설정', users: '사용자 관리', preview: '미리보기 / 인쇄', itoa: '주간보고 작성', 'itoa-list': '보고서 목록', 'itoa-preview': '미리보기 / 인쇄', 'itoa-sites': '사업장 관리', 'itoa-status': '전체 현황', 'itoa-wiki': '주간보고 Wiki', 'manual-user': '사용자 매뉴얼 · 사용자용', 'manual-admin': '사용자 매뉴얼 · 관리자용', board: '문의 및 제안', stats: '접속 통계', survey: '설문조사', devinfo: '개발구성', worklog: '계약외 업무일지관리' };
 function renderChrome() {
   const net = db.settings.dept || '';
   $('side-dept').textContent = `${net} · 주간보고`;
@@ -2485,6 +2584,7 @@ function renderSites() {
         <span style="flex:1"></span>
         ${S.itoa ? `<span class="badge" title="보고서에 출력되는 이름">${esc(Ops.itoaSiteLabel(g, s))}</span>` : `${(s.subs || []).length ? `<span class="badge" title="2. 변경 및 신규 업무를 이 구분별로 나눠 작성합니다">세부: ${esc(s.subs.map(x => x.name).join(' / '))}</span>` : ''}
         <button class="sm" data-act="s-subs" data-id="${s.id}" title="2. 변경 및 신규 업무를 회사 등 세부 구분별로 나눠 작성">세부 구분</button>`}
+        <label class="ex-ck${s.extra ? ' on' : ''}" title="체크하면 계약외 업무일지관리에서 이 사업장을 고를 수 있습니다"><input type="checkbox" data-act="s-extra" data-id="${s.id}" ${s.extra ? 'checked' : ''}>계약외 사업장</label>
         <button class="sm" data-act="s-assign" data-id="${s.id}">담당자${(s.assignees || []).length ? ` (${s.assignees.length})` : ''}</button>
         <button class="sm" data-act="s-up" data-id="${s.id}" ${si === 0 ? 'disabled' : ''}>▲</button>
         <button class="sm" data-act="s-down" data-id="${s.id}" ${si === sites.length - 1 ? 'disabled' : ''}>▼</button>
@@ -2517,13 +2617,14 @@ $('sites-body').addEventListener('keydown', e => {
 });
 $('sites-body').addEventListener('change', e => {
   const { act, id } = e.target.dataset;
+  if (act === 's-extra') { commit({ type: siteStore().pre + 'site.extra', id, value: e.target.checked }); renderSites(); return; }
   if (act !== 's-move') return;
   commit({ type: siteStore().pre + 'site.regroup', id, groupId: e.target.value });
   renderSites();
 });
 $('sites-body').addEventListener('click', e => {
   const { act, id } = e.target.dataset;
-  if (!act || act === 's-move') return;
+  if (!act || act === 's-move' || act === 's-extra') return;
   const S = siteStore();
   const g = S.groups.find(x => x.id === id);
   const s = S.sites.find(x => x.id === id);
@@ -3597,7 +3698,7 @@ $('bd-detail').addEventListener('click', e => {
 
 // ---------- 사용자 매뉴얼 ----------
 // 부문과 관계없이 볼 수 있는 화면
-const COMMON_VIEWS = ['settings', 'users', 'manual-user', 'manual-admin', 'board', 'stats', 'survey', 'devinfo'];
+const COMMON_VIEWS = ['settings', 'users', 'manual-user', 'manual-admin', 'board', 'stats', 'survey', 'devinfo', 'worklog'];
 function renderManual() {
   const adminMan = view === 'manual-admin', list = MANUAL[adminMan ? 'admin' : 'user'];
   $('man-title').textContent = adminMan ? '관리자용 매뉴얼' : '사용자용 매뉴얼';
@@ -4096,14 +4197,195 @@ function drawStats() {
       : '<tr><td colspan="7" class="muted">아직 기록이 없습니다. 이 기능을 넣은 뒤부터 쌓입니다.</td></tr>');
 }
 
+// ---------- 계약외 업무일지관리 ----------
+let wlEntries = [], wlSites = [], wlPage = 1, wlEdit = null, wlLoaded = false;
+const WL_PAGE = 20;
+async function wlApi(body) {
+  const res = await fetch('/api/worklog', body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+  const j = await res.json();
+  if (!res.ok) throw new Error(j.error);
+  wlEntries = j.entries || []; wlSites = j.sites || []; wlLoaded = true;
+  return j;
+}
+async function renderWorklog() {
+  drawWorklog();
+  try { await wlApi(); drawWorklog(); } catch (e) { $('wl-table').innerHTML = `<tr><td class="muted">업무일지를 불러오지 못했습니다: ${esc(e.message)}</td></tr>`; }
+}
+const wlHours = m => { const h = Math.floor(m / 60), r = m % 60; return h && r ? `${h}시간 ${r}분` : h ? `${h}시간` : `${r}분`; };
+const wlHnum = m => (Math.round(m / 6) / 10).toLocaleString('ko-KR');
+const wlYm = d => d.slice(0, 7);
+// 기간 필터 → [from, to] (YYYY-MM-DD, 비면 제한 없음)
+function wlRange() {
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  const iso = d => toISO(d);
+  switch ($('wl-period').value) {
+    case 'month': return [iso(new Date(y, m, 1)), iso(new Date(y, m + 1, 0))];
+    case 'prev': return [iso(new Date(y, m - 1, 1)), iso(new Date(y, m, 0))];
+    case 'year': return [`${y}-01-01`, `${y}-12-31`];
+    case 'custom': return [$('wl-from').value || '', $('wl-to').value || ''];
+    default: return ['', ''];
+  }
+}
+const wlSiteOf = key => wlSites.find(s => s.key === key);
+const wlSiteName = e => wlSiteOf(e.site)?.name || e.siteName || '(삭제된 사업장)';
+const wlSiteTag = e => `<span class="wl-site${e.site.startsWith('itoa:') ? ' itoa' : ''}">${esc(wlSiteName(e))}</span>`;
+const wlSort = list => list.slice().sort((a, b) => b.date.localeCompare(a.date) || b.start.localeCompare(a.start) || b.no - a.no);
+// 사업장 · 검색어 조건 (기간 제외: 월별 추이는 기간과 관계없이 최근 12개월)
+function wlMatch(e) {
+  const site = $('wl-site').value, q = $('wl-q').value.trim().toLowerCase();
+  if (site && e.site !== site) return false;
+  if (q && !`${e.content} ${e.workers} ${e.requester} ${e.note} ${e.by.name} ${wlSiteName(e)}`.toLowerCase().includes(q)) return false;
+  return true;
+}
+function wlFiltered() {
+  const [from, to] = wlRange();
+  return wlSort(wlEntries.filter(e => wlMatch(e) && (!from || e.date >= from) && (!to || e.date <= to)));
+}
+function drawWorklog() {
+  $('wl-custom').classList.toggle('hidden', $('wl-period').value !== 'custom');
+  // 사업장 고르기: 계약외 사업장 + 예전 글에만 남은 사업장
+  const cur = $('wl-site').value;
+  const keys = [...wlSites.map(s => [s.key, s.name + (s.active ? '' : ' (사용 중지)')])];
+  wlEntries.forEach(e => { if (!keys.some(k => k[0] === e.site)) keys.push([e.site, (e.siteName || '삭제된 사업장') + ' (계약외 해제)']); });
+  $('wl-site').innerHTML = '<option value="">전체</option>' + keys.map(([k, n]) => `<option value="${esc(k)}" ${k === cur ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  const rows = wlFiltered();
+  drawWorklogDash(rows);
+  // 게시판
+  const pages = Math.max(1, Math.ceil(rows.length / WL_PAGE));
+  wlPage = Math.min(Math.max(1, wlPage), pages);
+  const pageRows = rows.slice((wlPage - 1) * WL_PAGE, wlPage * WL_PAGE);
+  $('wl-count').textContent = `${rows.length}건 · ${wlHours(rows.reduce((t, e) => t + e.minutes, 0))}`;
+  $('wl-table').innerHTML = '<tr><th style="width:60px">번호</th><th style="width:110px">작업일자</th><th>사업장</th><th style="width:150px">작업시간</th><th>작업내용</th><th>작업자</th><th style="width:90px">작성자</th></tr>'
+    + (pageRows.length ? pageRows.map(e => `<tr data-wl="${esc(e.id)}"><td>${e.no}</td><td style="white-space:nowrap">${esc(e.date)} (${'일월화수목금토'[new Date(e.date + 'T00:00').getDay()]})</td><td>${wlSiteTag(e)}</td>
+        <td style="white-space:nowrap">${esc(e.start)} ~ ${esc(e.end)}<div class="muted" style="font-size:12px">${wlHours(e.minutes)}</div></td>
+        <td class="wl-c"><div class="x">${esc(e.content)}</div>${e.requester ? `<div class="muted" style="font-size:12px;margin-top:3px">요청: ${esc(e.requester)}</div>` : ''}</td>
+        <td>${esc(e.workers || '')}</td><td style="white-space:nowrap">${esc(e.by.name)}</td></tr>`).join('')
+      : `<tr><td colspan="7" class="muted" style="text-align:center;padding:34px">${!wlLoaded ? '불러오는 중…' : wlEntries.length ? '조건에 맞는 업무일지가 없습니다.' : wlSites.length ? '아직 작성된 업무일지가 없습니다. [업무일지 쓰기]로 첫 기록을 남겨 주세요.' : '계약외 사업장이 없습니다. 관리자가 사업장 관리에서 [계약외 사업장]을 체크하면 쓸 수 있습니다.'}</td></tr>`);
+  $('wl-pager').innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<button class="sm${i + 1 === wlPage ? ' on' : ''}" data-wlp="${i + 1}">${i + 1}</button>`).join('') : '';
+}
+// 대시보드: 지금 조건(기간 · 사업장 · 검색어)의 합계 + 사업장별 · 월별(최근 12개월) · 작성자별
+function drawWorklogDash(rows) {
+  const total = rows.reduce((t, e) => t + e.minutes, 0);
+  const bySite = new Map(), byWho = new Map();
+  rows.forEach(e => {
+    const s = bySite.get(e.site) || { name: wlSiteName(e), m: 0, n: 0 }; s.m += e.minutes; s.n++; bySite.set(e.site, s);
+    const w = byWho.get(e.by.empNo) || { name: e.by.name, m: 0, n: 0 }; w.m += e.minutes; w.n++; byWho.set(e.by.empNo, w);
+  });
+  const days = new Set(rows.map(e => e.date)).size;
+  const tile = (n, unit, l) => `<div class="wl-tile"><div class="n">${n}<small>${unit}</small></div><div class="l">${l}</div></div>`;
+  const [from, to] = wlRange();
+  const label = $('wl-period').value === 'all' ? '전체 기간' : `${from || '처음'} ~ ${to || '오늘'}`;
+  const hbars = (map, unitOf) => {
+    const list = [...map.values()].sort((a, b) => b.m - a.m), max = Math.max(1, ...list.map(x => x.m));
+    return list.length ? list.slice(0, 8).map(x => `<div class="wl-hb" title="${esc(x.name)} · ${x.n}건 · ${wlHours(x.m)}"><span class="nm">${esc(x.name)}</span><span class="tr"><i style="width:${Math.max(2, x.m / max * 100)}%"></i></span><span class="v">${unitOf(x)}</span></div>`).join('')
+      + (list.length > 8 ? `<div class="muted" style="font-size:12px">외 ${list.length - 8}곳</div>` : '') : '<div class="muted" style="font-size:13px;padding:10px 0">기록이 없습니다.</div>';
+  };
+  // 월별: 사업장 · 검색어 조건만 적용, 이번 달까지 최근 12개월
+  const now = new Date(), months = [];
+  for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push(toISO(d).slice(0, 7)); }
+  const mm = new Map(months.map(k => [k, 0]));
+  wlEntries.forEach(e => { if (mm.has(wlYm(e.date)) && wlMatch(e)) mm.set(wlYm(e.date), mm.get(wlYm(e.date)) + e.minutes); });
+  const mmax = Math.max(1, ...mm.values());
+  const cur = months[months.length - 1];
+  $('wl-dash').innerHTML = `<div class="wl-tiles">
+      ${tile(rows.length.toLocaleString('ko-KR'), '건', `작업 건수 · ${esc(label)}`)}
+      ${tile(wlHnum(total), '시간', '총 작업시간')}
+      ${tile(rows.length ? wlHnum(total / rows.length) : 0, '시간', '건당 평균 작업시간')}
+      ${tile(bySite.size, '곳', `작업한 사업장 (계약외 사업장 ${wlSites.length}곳 중)`)}
+      ${tile(days, '일', '작업한 날')}
+    </div>
+    <div class="wl-grid">
+      <div class="st-card"><h4>사업장별 작업시간</h4>${hbars(bySite, x => `${wlHnum(x.m)}h · ${x.n}건`)}</div>
+      <div class="st-card"><h4>월별 작업시간 <span class="muted" style="font-size:12px;font-weight:500">최근 12개월${$('wl-site').value ? ' · 고른 사업장' : ''}</span></h4>
+        <div class="wl-cols">${months.map(k => { const v = mm.get(k); return `<div class="c${k === cur ? ' now' : ''}" title="${k} · ${wlHours(v)}">${v ? `<em>${wlHnum(v)}</em>` : ''}<i style="height:${v / mmax * 82}%"></i></div>`; }).join('')}</div>
+        <div class="wl-axis">${months.map(k => `<span>${+k.slice(5)}월</span>`).join('')}</div></div>
+      <div class="st-card"><h4>작성자별</h4>${hbars(byWho, x => `${x.n}건 · ${wlHnum(x.m)}h`)}</div>
+    </div>`;
+}
+['wl-period', 'wl-site', 'wl-from', 'wl-to'].forEach(id => $(id).addEventListener('change', () => { wlPage = 1; drawWorklog(); }));
+$('wl-q').addEventListener('input', () => { wlPage = 1; drawWorklog(); });
+$('wl-pager').addEventListener('click', e => { const p = e.target.dataset.wlp; if (p) { wlPage = +p; drawWorklog(); $('wl-count').parentElement.scrollIntoView(); } });
+$('wl-table').addEventListener('click', e => { const tr = e.target.closest('tr[data-wl]'); if (tr) openWorklog(wlEntries.find(x => x.id === tr.dataset.wl)); });
+$('wl-new').onclick = () => {
+  if (!wlSites.some(s => s.active)) return alert('고를 수 있는 계약외 사업장이 없습니다.\n관리자가 사업장 관리에서 [계약외 사업장]을 체크하면 쓸 수 있습니다.');
+  openWorklog(null);
+};
+function wlDur() {
+  const t = v => { const m = /^(\d{2}):(\d{2})$/.exec(v); return m ? +m[1] * 60 + +m[2] : null; };
+  const a = t($('wl-f-start').value), b = t($('wl-f-end').value);
+  $('wl-f-dur').textContent = a === null || b === null ? '' : a === b ? '시작과 종료 시간이 같습니다.' : `작업시간 ${wlHours(b > a ? b - a : b + 1440 - a)}${b < a ? ' (다음 날 종료)' : ''}`;
+}
+['wl-f-start', 'wl-f-end'].forEach(id => $(id).addEventListener('input', wlDur));
+// e: 고칠 글 (null 이면 새 글). 남의 글은 읽기만 (관리자는 고칠 수 있음)
+function openWorklog(e) {
+  wlEdit = e;
+  const can = !e || e.by.empNo === me.empNo || me.role === 'admin';
+  const opts = wlSites.filter(s => s.active || (e && s.key === e.site));
+  if (e && !opts.some(s => s.key === e.site)) opts.unshift({ key: e.site, name: wlSiteName(e) + ' (계약외 해제)' });
+  const last = (() => { try { return localStorage.getItem('ow_wl_site'); } catch { return null; } })();
+  const def = e ? e.site : $('wl-site').value && opts.some(s => s.key === $('wl-site').value) ? $('wl-site').value : opts.some(s => s.key === last) ? last : '';
+  $('wl-f-site').innerHTML = (e ? '' : '<option value="">사업장을 고르세요</option>') + opts.map(s => `<option value="${esc(s.key)}" ${s.key === def ? 'selected' : ''}>${esc(s.name)}${s.dept === 'itoa' ? ' · ITOA' : s.dept === 'net' ? ' · 네트워크부문' : ''}</option>`).join('');
+  $('wl-f-date').value = e?.date || toISO(new Date());
+  $('wl-f-start').value = e?.start || '';
+  $('wl-f-end').value = e?.end || '';
+  $('wl-f-workers').value = e ? e.workers || '' : me.name;
+  $('wl-f-requester').value = e?.requester || '';
+  $('wl-f-content').value = e?.content || '';
+  $('wl-f-note').value = e?.note || '';
+  $('wl-title-t').textContent = !e ? '계약외 업무일지 쓰기' : can ? `계약외 업무일지 #${e.no} 고치기` : `계약외 업무일지 #${e.no}`;
+  $('wl-sub').textContent = !e ? '사업장 · 작업일자 · 작업시간 · 작업내용은 꼭 입력하세요.' : can ? '내용을 고친 뒤 [저장]을 누르세요.' : '다른 사람이 쓴 글은 읽기만 할 수 있습니다.';
+  $('wl-f-meta').textContent = e ? `작성: ${e.by.name} · ${new Date(e.created).toLocaleString('ko-KR')}${e.updated ? ` · 수정: ${new Date(e.updated).toLocaleString('ko-KR')}` : ''}` : '';
+  $('wl-form').querySelectorAll('input,select,textarea').forEach(x => { x.disabled = !can; });
+  $('wl-save').classList.toggle('hidden', !can);
+  $('wl-del').classList.toggle('hidden', !e || !can);
+  $('wl-cancel').textContent = can ? '취소' : '닫기';
+  wlDur();
+  $('wl-dlg').showModal();
+  if (!e) setTimeout(() => ($('wl-f-site').value ? $('wl-f-start') : $('wl-f-site')).focus(), 0);
+}
+$('wl-cancel').onclick = () => $('wl-dlg').close();
+$('wl-form').onsubmit = async ev => {
+  ev.preventDefault();
+  const body = { action: wlEdit ? 'update' : 'add', id: wlEdit?.id, site: $('wl-f-site').value, date: $('wl-f-date').value, start: $('wl-f-start').value, end: $('wl-f-end').value,
+    workers: $('wl-f-workers').value, requester: $('wl-f-requester').value, content: $('wl-f-content').value, note: $('wl-f-note').value };
+  if (!body.site) return alert('사업장을 고르세요.');
+  $('wl-save').disabled = true;
+  try {
+    await wlApi(body);
+    try { localStorage.setItem('ow_wl_site', body.site); } catch {}
+    $('wl-dlg').close();
+    if (!wlEdit) wlPage = 1;
+    drawWorklog();
+  } catch (err) { alert(err.message); }
+  finally { $('wl-save').disabled = false; }
+};
+$('wl-del').onclick = async () => {
+  if (!wlEdit || !confirm(`업무일지 #${wlEdit.no} (${wlEdit.date} ${wlSiteName(wlEdit)})를 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`)) return;
+  try { await wlApi({ action: 'delete', id: wlEdit.id }); $('wl-dlg').close(); drawWorklog(); } catch (err) { alert(err.message); }
+};
+$('wl-csv').onclick = () => {
+  const rows = wlFiltered();
+  if (!rows.length) return alert('내려받을 업무일지가 없습니다.');
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = [['번호', '작업일자', '사업장', '부문', '시작', '종료', '작업시간(분)', '작업시간(시간)', '작업자', '요청자', '작업내용', '비고', '작성자', '작성 시각'].map(q).join(',')]
+    .concat(rows.map(e => [e.no, e.date, wlSiteName(e), e.site.startsWith('itoa:') ? 'ITOA' : '네트워크부문', e.start, e.end, e.minutes, (e.minutes / 60).toFixed(2), e.workers, e.requester, e.content, e.note, e.by.name, new Date(e.created).toLocaleString('ko-KR')].map(q).join(',')));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  const [from, to] = wlRange();
+  a.download = `계약외_업무일지_${from || '처음'}_${to || toISO(new Date())}.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
 // ---------- 화면 전환 ----------
-const RENDER = { editor: renderEditor, status: renderStatus, monthly: renderMonthly, list: renderList, wiki: renderWiki, sites: renderSites, settings: renderSettings, users: renderUsers, preview: renderPreview, itoa: renderItoa, 'itoa-list': renderItoaList, 'itoa-preview': renderItoaPreview, 'itoa-sites': renderSites, 'itoa-status': renderItoaStatus, 'itoa-wiki': renderWiki, 'manual-user': renderManual, 'manual-admin': renderManual, board: renderBoard, stats: renderStats, survey: renderSurveyResults, devinfo: renderDevInfo };
+const RENDER = { editor: renderEditor, status: renderStatus, monthly: renderMonthly, list: renderList, wiki: renderWiki, sites: renderSites, settings: renderSettings, users: renderUsers, preview: renderPreview, itoa: renderItoa, 'itoa-list': renderItoaList, 'itoa-preview': renderItoaPreview, 'itoa-sites': renderSites, 'itoa-status': renderItoaStatus, 'itoa-wiki': renderWiki, 'manual-user': renderManual, 'manual-admin': renderManual, board: renderBoard, stats: renderStats, survey: renderSurveyResults, devinfo: renderDevInfo, worklog: renderWorklog };
 function show(v) {
   // 관리자 전용 화면
   if (['sites', 'users', 'settings', 'itoa-sites', 'itoa-status', 'board'].includes(v) && me && me.role !== 'admin') v = v.startsWith('itoa') ? 'itoa' : 'editor';
   if (v === 'manual-admin' && me && me.role !== 'admin') v = 'manual-user';
   // 접속 통계: 전산개발담당자만
   if (['stats', 'survey', 'devinfo'].includes(v) && !me?.dev) v = homeView();
+  // 계약외 업무일지: 사용자 관리에서 [계약외 사업장 관리 권한]이 체크된 사용자만
+  if (v === 'worklog' && !me?.extra) v = homeView();
   // 내 부문이 아닌 화면이면 내 부문 첫 화면으로
   const vDept = ITOA_VIEWS.includes(v) ? 'itoa' : COMMON_VIEWS.includes(v) ? null : 'net';
   if (vDept && !myDepts().includes(vDept)) v = homeView();
@@ -4147,7 +4429,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleDept(f
 const PALETTE = ['#f59e0b', '#8b3cf0', '#14a38b', '#e5484d', '#3b82f6', '#ea7a1a', '#22a35a', '#c2410c', '#0f766e', '#c2185b'];
 const colorOf = n => { let h = 0; for (const ch of n) h = (h * 31 + ch.codePointAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; };
 const initials = n => [...n.replace(/\s/g, '')].slice(0, 2).join('');
-const VIEW_NAME = { editor: '작성 중', status: '전체 현황', monthly: '월간 보고', list: '보고서 목록', wiki: 'Wiki 검색', sites: '사업장 관리', settings: '설정', users: '사용자 관리', preview: '미리보기', itoa: 'ITOA 작성 중', 'itoa-list': 'ITOA 보고서 목록', 'itoa-preview': 'ITOA 미리보기', 'itoa-sites': 'ITOA 사업장 관리', 'itoa-status': 'ITOA 전체 현황', 'itoa-wiki': 'ITOA Wiki 검색', 'manual-user': '매뉴얼', 'manual-admin': '매뉴얼', board: '문의 및 제안', stats: '관리 화면', survey: '관리 화면', devinfo: '관리 화면' };
+const VIEW_NAME = { editor: '작성 중', status: '전체 현황', monthly: '월간 보고', list: '보고서 목록', wiki: 'Wiki 검색', sites: '사업장 관리', settings: '설정', users: '사용자 관리', preview: '미리보기', itoa: 'ITOA 작성 중', 'itoa-list': 'ITOA 보고서 목록', 'itoa-preview': 'ITOA 미리보기', 'itoa-sites': 'ITOA 사업장 관리', 'itoa-status': 'ITOA 전체 현황', 'itoa-wiki': 'ITOA Wiki 검색', 'manual-user': '매뉴얼', 'manual-admin': '매뉴얼', board: '문의 및 제안', stats: '관리 화면', survey: '관리 화면', devinfo: '관리 화면', worklog: '계약외 업무일지' };
 // 지금 보고 있는 보고서 (접속자 표시용)
 const ridOf = () => ITOA_VIEWS.includes(view) && view !== 'itoa-sites' ? itoaId || '' : ['editor', 'preview', 'status'].includes(view) ? currentId || '' : '';
 const cid = uid();
@@ -4164,6 +4446,7 @@ function setMe() {
   $('menu-stats').classList.toggle('hidden', !me.dev);
   $('menu-survey').classList.toggle('hidden', !me.dev);
   $('menu-devinfo').classList.toggle('hidden', !me.dev);
+  $('menu-worklog').classList.toggle('hidden', !me.extra);
   $('menu-settings').classList.toggle('hidden', me.role !== 'admin');
   $('menu-board').classList.toggle('hidden', me.role !== 'admin');
   $('menu-sites').classList.toggle('hidden', me.role !== 'admin');
@@ -4244,11 +4527,12 @@ function renderUsers() {
   userApi().catch(e => alert(e.message));
 }
 function drawUsers() {
-  $('us-table').innerHTML = '<tr><th>사진</th><th>메일 주소</th><th>이름</th><th>부문</th><th>권한</th><th>상태</th><th>최근 로그인</th><th></th></tr>' + usersCache.map(u => {
+  $('us-table').innerHTML = '<tr><th>사진</th><th>메일 주소</th><th>이름</th><th>부문</th><th>권한</th><th title="계약외 사업장 관리 권한: 체크한 사용자에게 계약외 업무일지관리 메뉴가 보입니다" style="white-space:nowrap;text-align:center">계약외<br>권한</th><th>상태</th><th>최근 로그인</th><th></th></tr>' + usersCache.map(u => {
     const self = u.empNo === me.empNo;
     return `<tr class="${u.active ? '' : 'off'}"><td><div class="us-photo">${avatar(u, 'lg')}<div><button class="sm" data-u="photo" data-emp="${esc(u.empNo)}">${u.avatar ? '변경' : '등록'}</button>${u.avatar ? ` <button class="sm danger" data-u="photo-del" data-emp="${esc(u.empNo)}" title="사진을 지우고 기본 이름 아이콘으로 되돌립니다">초기화</button>` : ''}</div></div></td><td>${u.email ? `<b>${esc(u.email)}</b>` : '<span class="badge" title="메일을 등록하기 전까지는 예전 사번으로 로그인합니다">메일 미등록</span>'}</td><td>${esc(u.name)}${self ? ' (나)' : ''}</td>
       <td><select class="us-dept" data-udept="${esc(u.empNo)}" title="이 부문만 열어 볼 수 있습니다 (둘 다 = 모든 부문)">${Object.entries(DEPT_NAME).map(([k, n]) => `<option value="${k}" ${(u.dept || 'net') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
       <td><span class="role ${u.role}">${u.role === 'admin' ? '관리자' : '일반'}</span></td>
+      <td style="text-align:center"><input type="checkbox" style="width:auto;margin:0" data-uextra="${esc(u.empNo)}" ${u.extra ? 'checked' : ''} title="체크하면 계약외 업무일지관리 메뉴가 보입니다"></td>
       <td>${!u.active ? '사용 중지' : u.mustChange ? '<span class="muted">초기 비밀번호</span>' : '사용'}</td>
       <td class="muted">${u.lastLogin ? new Date(u.lastLogin).toLocaleString() : '-'}</td>
       <td style="text-align:right;white-space:nowrap">
@@ -4282,6 +4566,14 @@ $('us-table').addEventListener('click', async e => {
   try { const j = await userApi(body); if (act === 'reset') showTempPw(label, j.tempPassword); } catch (err) { alert(err.message); }
 });
 $('us-table').addEventListener('change', async e => {
+  const xemp = e.target.dataset.uextra;
+  if (xemp) {
+    try {
+      await userApi({ action: 'extra', empNo: xemp, value: e.target.checked });
+      if (xemp === me.empNo) { me.extra = e.target.checked || undefined; setMe(); }
+    } catch (err) { alert(err.message); drawUsers(); }
+    return;
+  }
   const emp = e.target.dataset.udept;
   if (!emp) return;
   try { await userApi({ action: 'dept', empNo: emp, dept: e.target.value }); } catch (err) { alert(err.message); drawUsers(); }
@@ -4324,7 +4616,10 @@ async function sendPresence(leave) {
       location.reload();
       return;
     }
-    if (j.me && j.me.avatar !== me.avatar) { me = j.me; setMe(); }
+    if (j.me && (j.me.avatar !== me.avatar || !!j.me.extra !== !!me.extra)) {
+      me = j.me; setMe();
+      if (view === 'worklog' && !me.extra) show(homeView());
+    }
     peers = j.presence;
     renderPresence();
   } catch { /* 연결 끊김은 동기화 상태에 표시됨 */ }

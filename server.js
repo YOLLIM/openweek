@@ -36,12 +36,13 @@ fs.mkdirSync(BACKUP_DIR, { recursive: true });
 const auth = createAuth(DATA_DIR);
 const stats = require('./stats.js').createStats(DATA_DIR);
 const survey = require('./survey.js').createSurvey(DATA_DIR);
+const worklog = require('./worklog.js').createWorklog(DATA_DIR);
 const checker = createChecker(DATA_DIR);
 const mailer = createMailer(DATA_DIR, PORT);
 const board = createBoard(DATA_DIR, mailer, empNo => auth.emailOf(empNo));
 const devinfo = require('./devinfo.js').createDevInfo({
   dataDir: DATA_DIR, appDir: __dirname, mailer, ai: () => checker.status(),
-  counts: () => ({ users: auth.list().length, active: auth.list().filter(u => u.active).length, reports: state.db.reports.length, itoa: (state.db.itoa?.reports || []).length, posts: board.list().length, surveys: survey.results().list.length }),
+  counts: () => ({ users: auth.list().length, active: auth.list().filter(u => u.active).length, reports: state.db.reports.length, itoa: (state.db.itoa?.reports || []).length, posts: board.list().length, surveys: survey.results().list.length, worklogs: worklog.list().length }),
 });
 
 function load() {
@@ -280,6 +281,13 @@ const server = http.createServer(async (req, res) => {
     if (P === '/api/survey' && M === 'POST') {
       try { const b = await body(req, 64 * 1024); survey.submit(user, b.id, b.answers); return sendJSON(res, 200, { ok: true, next: survey.pending(user, auth.isStatsViewer(user)) }); }
       catch (e) { return sendJSON(res, e.status || 500, { error: e.message }); }
+    }
+    // 계약외 업무일지: 사용자 관리에서 [계약외 사업장 관리 권한]이 체크된 사용자만
+    if (P === '/api/worklog') {
+      if (!user.extra) return sendJSON(res, 403, { error: '계약외 업무일지를 볼 권한이 없습니다. 관리자에게 요청하세요.' });
+      let out = {};
+      if (M === 'POST') try { out = worklog.act(user, await body(req, 64 * 1024), state.db); } catch (e) { return sendJSON(res, e.status || 500, { error: e.message }); }
+      return sendJSON(res, 200, { ...out, entries: worklog.list(), sites: worklog.sitesOf(state.db) });
     }
     // 개발구성 (전산개발담당자만, 별도 비밀번호)
     if (P.startsWith('/api/devinfo')) {

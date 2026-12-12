@@ -59,7 +59,7 @@ function createAuth(dataDir) {
   // 부문: 정하지 않은 계정은 관리자 = 둘 다, 일반 = 네트워크부문
   const deptOf = u => u.dept || (u.role === 'admin' ? 'all' : 'net');
   const deptsOf = u => (deptOf(u) === 'all' ? ['net', 'itoa'] : [deptOf(u)]);
-  const pub = u => u && ({ empNo: u.empNo, email: u.email || '', name: u.name, role: u.role, dept: deptOf(u), active: u.active, mustChange: !!u.mustChange, lastLogin: u.lastLogin || null, created: u.created, avatar: u.avatar || null, ...(isStatsViewer(u) ? { dev: true } : {}) });
+  const pub = u => u && ({ empNo: u.empNo, email: u.email || '', name: u.name, role: u.role, dept: deptOf(u), active: u.active, mustChange: !!u.mustChange, lastLogin: u.lastLogin || null, created: u.created, avatar: u.avatar || null, ...(isStatsViewer(u) ? { dev: true } : {}), ...(u.extra ? { extra: true } : {}) });
 
   // 프로필 사진: data/avatars/<내부ID>.<확장자>, u.avatar = 버전(저장 시각)
   const AVATAR_DIR = path.join(dataDir, 'avatars');
@@ -242,6 +242,8 @@ function createAuth(dataDir) {
           if (self) fail('자기 자신의 권한은 바꿀 수 없습니다.');
           u.role = body.role === 'admin' ? 'admin' : 'user'; break;
         case 'dept': u.dept = cleanDept(body.dept); break;
+        // 계약외 사업장 관리 권한 (계약외 업무일지 메뉴)
+        case 'extra': u.extra = !!body.value; break;
         case 'active':
           if (self) fail('자기 자신은 사용 중지할 수 없습니다.');
           u.active = !!body.value;

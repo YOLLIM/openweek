@@ -21,6 +21,7 @@ const DATA_ITEMS = [
   ['report-img', '보고서 2 · 3번 칸 그림'],
   ['avatars', '프로필 사진'],
   ['survey.json', '설문조사와 응답'],
+  ['worklog.json', '계약외 업무일지'],
   ['stats', '접속 통계 (월별 기록, 13개월 보관)'],
   ['backup', '주간보고 데이터 하루 한 번 자동 백업'],
   ['devgate.json', '개발구성 화면 비밀번호 (해시)'],
