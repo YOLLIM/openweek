@@ -37,7 +37,8 @@ const REACTIONS = [
 const REACTION_SET = new Set(REACTIONS.flatMap(([, list]) => list.map(([e]) => e)));
 const MAX_REACTION_KINDS = 20;
 
-function createBoard(dataDir, mailer, emailOf = () => '') {
+// nameOf(empNo): 사용 중인 계정의 이름 (없으면 빈 값) — 글쓴이 변경에 사용
+function createBoard(dataDir, mailer, emailOf = () => '', nameOf = () => '') {
   const FILE = path.join(dataDir, 'board.json');
   let posts = [];
   try { posts = JSON.parse(fs.readFileSync(FILE, 'utf8')).posts || []; } catch { /* 처음 */ }
@@ -169,6 +170,18 @@ function createBoard(dataDir, mailer, emailOf = () => '') {
         if (c.by.empNo !== u.empNo && u.role !== 'admin') fail('본인 댓글만 지울 수 있습니다.', 403);
         p.comments = p.comments.filter(x => x !== c);
         for (const f of c.files || []) fs.rmSync(path.join(fileDir(p.id), f.id), { force: true });
+        save();
+        return { post: p };
+      }
+      // 글쓴이 변경 (관리자): 대신 올려 준 글을 실제 요청한 사람으로. 댓글 알림 메일도 바뀐 글쓴이에게 간다
+      case 'author': {
+        if (u.role !== 'admin') fail('글쓴이는 관리자만 바꿀 수 있습니다.', 403);
+        const p = find(body.id);
+        const empNo = String(body.empNo || ''), name = nameOf(empNo);
+        if (!name) fail('사용 중인 사용자를 고르세요.');
+        if (p.by.empNo === empNo) return { post: p };
+        (p.authorLog ||= []).push({ from: p.by, to: { empNo, name }, by: author(u), at: Date.now() });
+        p.by = { empNo, name };
         save();
         return { post: p };
       }

@@ -3532,7 +3532,7 @@ const bdDate = t => new Date(t).toLocaleString([], { year: 'numeric', month: '2-
 const bdStatus = st => `<span class="bd-st s-${({ '접수': 'new', '처리 중': 'doing', '완료': 'done' })[st] || 'new'}">${esc(st)}</span>`;
 async function renderBoard() {
   drawBoard();
-  try { await boardApi(); drawBoard(); } catch (e) { $('bd-table').innerHTML = `<tr><td class="muted">게시판을 불러오지 못했습니다: ${esc(e.message)}</td></tr>`; }
+  try { await Promise.all([boardApi(), usersBrief.length ? null : loadUsersBrief()]); drawBoard(); } catch (e) { $('bd-table').innerHTML = `<tr><td class="muted">게시판을 불러오지 못했습니다: ${esc(e.message)}</td></tr>`; }
 }
 function drawBoard() {
   closeRx();
@@ -3590,12 +3590,13 @@ function drawBoard() {
       <button type="button" class="sm" data-bda="back">← 목록</button>
       <span class="bd-cat c-${p.category === '문의' ? 'q' : 'i'}">${esc(p.category)}</span>${bdStatus(p.status)}
       <span class="spacer" style="flex:1"></span>
+      ${admin ? `<select id="bd-author" title="글쓴이 변경 (관리자) · 댓글 알림 메일도 바뀐 글쓴이에게 갑니다">${(usersBrief.some(u => u.empNo === p.by.empNo) ? [] : [p.by]).concat(usersBrief).map(u => `<option value="${esc(u.empNo)}" ${u.empNo === p.by.empNo ? 'selected' : ''}>글쓴이: ${esc(u.name)}</option>`).join('')}</select>` : ''}
       ${admin ? `<select id="bd-status" title="처리 상태 (관리자)">${['접수', '처리 중', '완료'].map(s => `<option ${p.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>` : ''}
       ${mineP ? '<button type="button" class="sm" data-bda="edit">고치기</button>' : ''}
       ${mineP || admin ? '<button type="button" class="sm danger" data-bda="delete">삭제</button>' : ''}
     </div>
     <h2 class="bd-h">${esc(p.title)}</h2>
-    <div class="bd-meta">${avatar(usersBrief.find(u => u.empNo === p.by.empNo) || p.by)} <b>${esc(p.by.name)}</b> · ${bdDate(p.at)}${p.edited ? ' · 수정됨' : ''} · No.${p.no}</div>
+    <div class="bd-meta">${avatar(usersBrief.find(u => u.empNo === p.by.empNo) || p.by)} <b>${esc(p.by.name)}</b> · ${bdDate(p.at)}${p.edited ? ' · 수정됨' : ''} · No.${p.no}${p.authorLog?.length ? ` · <span title="${esc(p.authorLog.map(l => `${new Date(l.at).toLocaleString('ko-KR')} ${l.by.name}: ${l.from.name} → ${l.to.name}`).join('\n'))}">글쓴이 변경됨 (처음: ${esc(p.authorLog[0].from.name)})</span>` : ''}</div>
     <div class="bd-body">${esc(p.body)}${bdRx(p)}</div>
     ${bdFilesView(p)}
     <div class="bd-cmts">
@@ -3723,6 +3724,11 @@ $('bd-new').onclick = () => { boardMode = 'write'; bdFiles = []; drawBoard(); };
 $('bd-trash').onclick = () => { boardMode = 'trash'; drawBoard(); window.scrollTo(0, 0); };
 $('bd-detail').addEventListener('change', e => {
   if (e.target.id === 'bd-status') boardDo({ action: 'status', id: boardId, status: e.target.value });
+  if (e.target.id === 'bd-author') {
+    const p = boardPosts.find(x => x.id === boardId), u = usersBrief.find(x => x.empNo === e.target.value);
+    if (!p || !u || !confirm(`이 글의 글쓴이를 ${p.by.name} → ${u.name}(으)로 바꿀까요?\n앞으로 이 글에 댓글이 달리면 ${u.name}${u.email ? `(${u.email})` : ''}에게 알림 메일이 갑니다.`)) { drawBoard(); return; }
+    boardDo({ action: 'author', id: boardId, empNo: u.empNo });
+  }
 });
 $('bd-detail').addEventListener('click', e => {
   const fx = e.target.closest('[data-bdf]');

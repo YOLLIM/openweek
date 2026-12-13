@@ -39,7 +39,7 @@ const survey = require('./survey.js').createSurvey(DATA_DIR);
 const worklog = require('./worklog.js').createWorklog(DATA_DIR);
 const checker = createChecker(DATA_DIR);
 const mailer = createMailer(DATA_DIR, PORT);
-const board = createBoard(DATA_DIR, mailer, empNo => auth.emailOf(empNo));
+const board = createBoard(DATA_DIR, mailer, empNo => auth.emailOf(empNo), empNo => auth.roster().find(u => u.empNo === empNo && u.active)?.name || '');
 const devinfo = require('./devinfo.js').createDevInfo({
   dataDir: DATA_DIR, appDir: __dirname, mailer, ai: () => checker.status(),
   counts: () => ({ users: auth.list().length, active: auth.list().filter(u => u.active).length, reports: state.db.reports.length, itoa: (state.db.itoa?.reports || []).length, posts: board.list().length, surveys: survey.results().list.length, worklogs: worklog.list().length }),
