@@ -17,7 +17,7 @@ const OTHER_TYPES = { '.pdf': 'application/pdf', '.txt': 'text/plain; charset=ut
   '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation', '.ppt': 'application/vnd.ms-powerpoint', '.hwp': 'application/x-hwp', '.csv': 'text/csv; charset=utf-8' };
 const typeOf = name => { const ext = path.extname(name).toLowerCase(); return IMAGE_TYPES[ext] || OTHER_TYPES[ext] || 'application/octet-stream'; };
 // 작업 유형 · 요청 방법
-const TYPES = ['장애 대응', '설치 · 이전', '점검', '교육', '기타'];
+const TYPES = ['네트워크', 'OA'];
 const METHODS = ['메일', '전화', '메신저', '구두', '방문', '공문', '기타'];
 const IMG_TOKEN = /\[\[img:([\w-]{1,24})(?:\|(\d{1,4}))?\]\]/g;
 
@@ -164,7 +164,7 @@ function createWorklog(dataDir) {
     wd.views = [{ state: 'frozen', ySplit: 1 }];
     for (const e of rows) {
       const t = text(e.content);
-      const r = wd.addRow([e.no, e.date, nameOf(e), e.category || '', e.start, e.end, H(e.minutes), e.workers || '', e.requester || '', e.reqMethod || '', e.reqDate || '', t, e.note || '', (e.files || []).map(f => f.name).join('\n'), e.by.name, (e.images || []).length > 3 ? `그림 ${e.images.length}개 중 3개` : '']);
+      const r = wd.addRow([e.no, e.date, nameOf(e), TYPES.includes(e.category) ? e.category : '미분류', e.start, e.end, H(e.minutes), e.workers || '', e.requester || '', e.reqMethod || '', e.reqDate || '', t, e.note || '', (e.files || []).map(f => f.name).join('\n'), e.by.name, (e.images || []).length > 3 ? `그림 ${e.images.length}개 중 3개` : '']);
       r.eachCell({ includeEmpty: true }, c => { box(c); c.alignment = { vertical: 'top', wrapText: true }; });
       let hPt = Math.min(400, 15 * Math.max(t.split('\n').length, (e.files || []).length, 1) + 6), placed = 0;
       for (const f of (e.images || []).slice(0, 3)) {

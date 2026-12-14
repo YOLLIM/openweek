@@ -4279,8 +4279,8 @@ function drawStats() {
 
 // ---------- 계약외 업무일지관리 ----------
 let wlEntries = [], wlSites = [], wlPage = 1, wlEdit = null, wlLoaded = false;
-let wlTypes = ['장애 대응', '설치 · 이전', '점검', '교육', '기타'], wlMethods = ['메일', '전화', '메신저', '구두', '방문', '공문', '기타'];
-const wlCat = e => e.category || '미분류';
+let wlTypes = ['네트워크', 'OA'], wlMethods = ['메일', '전화', '메신저', '구두', '방문', '공문', '기타'];
+const wlCat = e => wlTypes.includes(e.category) ? e.category : '미분류';
 const wlTypeTag = e => `<span class="wl-type t${wlTypes.indexOf(e.category)}">${esc(wlCat(e))}</span>`;
 const wlReqText = e => [e.reqMethod, e.reqDate && `${e.reqDate.slice(5).replace('-', '/')} 요청`].filter(Boolean).join(' · ');
 const WL_PAGE = 20;
@@ -4339,7 +4339,7 @@ function drawWorklog() {
   const keys = [...wlSites.map(s => [s.key, s.name + (s.active ? '' : ' (사용 중지)')])];
   wlEntries.forEach(e => { if (!keys.some(k => k[0] === e.site)) keys.push([e.site, (e.siteName || '삭제된 사업장') + ' (계약외 해제)']); });
   $('wl-site').innerHTML = '<option value="">전체</option>' + keys.map(([k, n]) => `<option value="${esc(k)}" ${k === cur ? 'selected' : ''}>${esc(n)}</option>`).join('');
-  const curT = $('wl-type').value, types = [...wlTypes, ...(wlEntries.some(e => !e.category) ? ['미분류'] : [])];
+  const curT = $('wl-type').value, types = [...wlTypes, ...(wlEntries.some(e => wlCat(e) === '미분류') ? ['미분류'] : [])];
   $('wl-type').innerHTML = '<option value="">전체</option>' + types.map(t => `<option ${t === curT ? 'selected' : ''}>${esc(t)}</option>`).join('');
   const rows = wlFiltered();
   drawWorklogDash(rows);
@@ -4541,7 +4541,7 @@ function openWorklog(e) {
   $('wl-f-end').value = e?.end || '';
   $('wl-f-workers').value = e ? (e.workersExtra ?? (e.workerIds ? '' : e.workers || '')) : '';
   $('wl-f-requester').value = e?.requester || '';
-  $('wl-f-type').innerHTML = (e?.category ? '' : '<option value="">유형을 고르세요</option>') + wlTypes.map(t => `<option ${t === e?.category ? 'selected' : ''}>${esc(t)}</option>`).join('');
+  $('wl-f-type').innerHTML = (wlTypes.includes(e?.category) ? '' : '<option value="">유형을 고르세요</option>') + wlTypes.map(t => `<option ${t === e?.category ? 'selected' : ''}>${esc(t)}</option>`).join('');
   $('wl-f-method').innerHTML = '<option value="">(선택)</option>' + wlMethods.map(t => `<option ${t === e?.reqMethod ? 'selected' : ''}>${esc(t)}</option>`).join('');
   $('wl-f-reqdate').value = e?.reqDate || '';
   wlSetEditor(e);
