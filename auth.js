@@ -199,7 +199,7 @@ function createAuth(dataDir) {
     // 통계 화면용 이름표 (내부 ID → 이름 · 부문 · 권한 · 상태)
     // 게시판 댓글 알림용: 사용 중인 계정의 메일 주소
     emailOf: empNo => { const u = find(empNo); return u && u.active !== false ? u.email || '' : ''; },
-    roster: () => users.map(u => ({ empNo: u.empNo, name: u.name, dept: deptOf(u), role: u.role, active: u.active })),
+    roster: () => users.map(u => ({ empNo: u.empNo, name: u.name, dept: deptOf(u), role: u.role, active: u.active, ...(u.extra ? { extra: true } : {}) })),
     randomInitial: RANDOM_INITIAL,
 
     // 본인 또는 관리자만. dataUrl 이 비어 있으면 사진 삭제

@@ -17,6 +17,7 @@ const OTHER_TYPES = { '.pdf': 'application/pdf', '.txt': 'text/plain; charset=ut
   '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation', '.ppt': 'application/vnd.ms-powerpoint', '.hwp': 'application/x-hwp', '.csv': 'text/csv; charset=utf-8' };
 const typeOf = name => { const ext = path.extname(name).toLowerCase(); return IMAGE_TYPES[ext] || OTHER_TYPES[ext] || 'application/octet-stream'; };
 // 작업 유형 · 요청 방법
+const FIXED_SITES = [['dks', '동국시스템즈'], ['intergis', '인터지스'], ['ferrum', '페럼인프라'], ['dkinvest', '동국인베스트먼트']];
 const TYPES = ['네트워크', 'OA'];
 const METHODS = ['메일', '전화', '메신저', '구두', '방문', '공문', '기타'];
 const IMG_TOKEN = /\[\[img:([\w-]{1,24})(?:\|(\d{1,4}))?\]\]/g;
@@ -34,19 +35,11 @@ function createWorklog(dataDir) {
   const newId = () => crypto.randomBytes(6).toString('hex');
   const dirOf = eid => path.join(FILE_DIR, eid);
 
-  // 고를 수 있는 사업장: [{ key: 'net:<id>' | 'itoa:<id>', name, dept, active, members: [{ empNo, name }] }]
-  // members = 사업장 관리에서 그 사업장 담당자로 지정된 사용자 (사용 중인 계정만)
+  // 고를 수 있는 사업장: 고정 목록 [{ key: 'co:<id>', name, dept: '', active, members: [{ empNo, name }] }]
+  // members = 계약외 사업장 관리 권한이 있는 사용자 (사용 중인 계정만). 예전 글의 사업장(net:/itoa:)은 글에 남은 이름으로 보여 준다
   function sitesOf(db, roster = []) {
-    const out = [];
-    const who = new Map(roster.filter(u => u.active !== false).map(u => [u.empNo, u.name]));
-    const add = (dept, groups, sites, label) => {
-      for (const g of groups || []) for (const s of (sites || []).filter(x => x.groupId === g.id && x.extra)) {
-        out.push({ key: `${dept}:${s.id}`, name: label(g, s), dept, active: s.active !== false, members: (s.assignees || []).filter(e => who.has(e)).map(e => ({ empNo: e, name: who.get(e) })) });
-      }
-    };
-    add('net', db.groups, db.sites, (g, s) => (g.name === s.name ? s.name : `${g.name} ${s.name}`));
-    add('itoa', db.itoa?.groups, db.itoa?.sites, (g, s) => (g.name === s.name ? s.name : `${g.name}_${s.name}`));
-    return out;
+    const members = roster.filter(u => u.active !== false && u.extra).map(u => ({ empNo: u.empNo, name: u.name }));
+    return FIXED_SITES.map(([id, name]) => ({ key: `co:${id}`, name, dept: '', active: true, members }));
   }
 
   // 올린 파일 검사 → [{ name, buf, ref }]
@@ -75,7 +68,7 @@ function createWorklog(dataDir) {
     const sites = sitesOf(db, roster);
     const site = sites.find(s => s.key === b.site);
     // 고칠 때는 이미 계약외에서 빠진 사업장이어도 그대로 둘 수 있게
-    if (!site && !(prev && prev.site === b.site)) fail('사업장을 고르세요. (사업장 관리에서 계약외 사업장으로 체크된 곳만 고를 수 있습니다)');
+    if (!site && !(prev && prev.site === b.site)) fail('사업장을 고르세요.');
     const date = str(b.date, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(Date.parse(date))) fail('작업일자를 입력하세요.');
     const start = str(b.start, 5), end = str(b.end, 5);
