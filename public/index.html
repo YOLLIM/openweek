@@ -76,12 +76,14 @@
   html[data-theme="dark"] table.ed input:focus, html[data-theme="dark"] table.ed textarea:focus { background: #222a36; }
   html[data-theme="dark"] .preview-wrap .sheet { color-scheme: light; }
   /* 테마 고르기 */
-  .th-pick { padding: 8px 10px 6px; border-top: 1px solid var(--line-soft); margin-top: 4px; }
-  .th-pick .t { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
-  .th-pick .sw { display: flex; gap: 6px; }
-  .th-pick .sw button { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--line); justify-content: center; }
-  .th-pick .sw button.on { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal); }
-  .th-pick .nm { font-size: 11.5px; color: var(--text-2); margin-top: 5px; }
+  .th-pick { margin-top: auto; padding: 12px 20px 0; border-top: 1px solid var(--side-line); }
+  .th-pick .t { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--side-muted); margin-bottom: 8px; }
+  .th-pick .nm { color: var(--side-text); }
+  .th-pick .sw { display: flex; gap: 8px; }
+  .th-pick .sw button { width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 2px solid var(--side-line); justify-content: center; }
+  .th-pick .sw button:hover { transform: scale(1.1); }
+  .th-pick .sw button.on { border-color: var(--side); box-shadow: 0 0 0 2px #e8743b; }
+  .th-pick + .side-foot { margin-top: 0; }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body { font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", "맑은 고딕", sans-serif; color: var(--text); font-size: 14px; letter-spacing: -.1px;
@@ -1026,6 +1028,7 @@
       <div class="side-label"><span>현재 접속자</span><span id="who-count"></span></div>
       <div class="who-list" id="who-list"></div>
     </div>
+    <div class="th-pick" id="th-pick"><div class="t"><span>화면 테마</span><span class="nm"></span></div><div class="sw"></div></div>
     <div class="side-foot">㈜열림데이터시스템</div>
   </aside>
   <div id="nav-backdrop"></div>
@@ -1044,7 +1047,6 @@
           <button id="me-photo-del">프로필 사진 초기화</button>
           <button id="me-pw">비밀번호 변경</button>
           <button id="me-logout" class="danger">로그아웃</button>
-          <div class="th-pick" id="th-pick"><div class="t">화면 테마</div><div class="sw"></div><div class="nm"></div></div>
         </div>
       </div>
     </div>
