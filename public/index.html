@@ -529,7 +529,7 @@
   .wl-mem input { width: auto; margin: 0; }
   .wl-form label.wl-mem.on { background: #e7f6f2; border-color: #8fd3c1; color: #0f766e; }
   .wl-mems .none { font-size: 12.5px; font-weight: 500; color: #b45309; }
-  .wl-editor { min-height: 300px; max-height: 52vh; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 14px; font-weight: 400; color: #1d2433; line-height: 1.6; white-space: pre-wrap; word-break: break-all; outline: none; cursor: text; }
+  .wl-editor { min-height: 300px; max-height: 52vh; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 14px; font-weight: 400; color: var(--text); line-height: 1.6; white-space: pre-wrap; word-break: break-all; outline: none; cursor: text; }
   .wl-editor:focus { border-color: #5b8def; box-shadow: 0 0 0 3px rgba(91,141,239,.15); }
   .wl-editor:empty::before { content: attr(data-ph); color: #9aa1ab; }
   .wl-editor img { box-sizing: content-box; display: block; max-width: calc(100% - 2px); height: auto; margin: 6px 0; border: 1px solid var(--line-soft); border-radius: 6px; }
@@ -555,6 +555,16 @@
   .wl-dur { grid-column: 1 / -1; font-size: 13px; color: #0f766e; font-weight: 700; margin-top: -2px; }
   .wl-meta { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); }
   #wl-dlg .rm-foot { justify-content: flex-end; }
+  #wl-dlg .rm-head { position: relative; padding-right: 140px; user-select: none; }
+  .dlg-max { position: absolute; top: 18px; right: 20px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+    color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); }
+  .dlg-max:hover { background: rgba(255,255,255,.2); }
+  .dlg-max svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #wl-dlg.max { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; margin: 0; border-radius: 0; }
+  #wl-dlg.max #wl-form { display: flex; flex-direction: column; height: 100%; }
+  #wl-dlg.max .wl-form { flex: 1; max-height: none; }
+  #wl-dlg.max .wl-editor { min-height: calc(100vh - 560px); max-height: none; }
+  #wl-dlg.max .dlg-max svg path { d: path("M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"); }
   #wl-dlg .rm-foot .sp { flex: 1; }
   .ex-ck { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-2); cursor: pointer; white-space: nowrap; border: 1px solid var(--line-soft); border-radius: 7px; padding: 3px 8px; background: var(--card); }
   .ex-ck input { width: auto; margin: 0; }
@@ -1426,6 +1436,7 @@
   <form id="wl-form" method="dialog">
     <div class="rm-head">
       <h3 id="wl-title"><span class="ic">📝</span><span id="wl-title-t">계약외 업무일지 쓰기</span></h3>
+      <button type="button" class="dlg-max" id="wl-max" title="최대화 (머리글 두 번 클릭)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>최대화</span></button>
       <div class="sub" id="wl-sub"></div>
     </div>
     <div class="wl-form">
@@ -1434,7 +1445,7 @@
       <label><span>작업일자 <b>*</b></span><input type="date" id="wl-f-date" required></label>
       <label><span>작업시간 <b>*</b></span><span class="wl-time"><input type="time" id="wl-f-start" required> ~ <input type="time" id="wl-f-end" required></span></label>
       <div class="wl-dur" id="wl-f-dur"></div>
-      <div class="blk"><div class="hd">작업자 <span class="muted">고른 사업장의 담당자 (사업장 관리 [담당자]에서 지정)</span></div>
+      <div class="blk"><div class="hd">작업자 <span class="muted">계약외 권한이 있는 사용자 (사용자 관리 [계약외 권한]에서 지정)</span></div>
         <div class="wl-mems" id="wl-f-mems"></div>
         <input id="wl-f-workers" maxlength="100" placeholder="그 밖의 작업자가 있으면 직접 적으세요 (예: 협력사 홍길동)"></div>
       <label>요청자<input id="wl-f-requester" maxlength="100" placeholder="예: 고객사 담당자"></label>
@@ -4613,11 +4624,22 @@ function openWorklog(e) {
   $('wl-del').classList.toggle('hidden', !e || !wlCan);
   $('wl-cancel').textContent = wlCan ? '취소' : '닫기';
   wlDur();
+  wlSetMax(localStorage.getItem('ow-wl-max') === '1');
   $('wl-dlg').showModal();
   $('wl-form').querySelector('.wl-form').scrollTop = 0;
   if (!e) setTimeout(() => ($('wl-f-site').value ? $('wl-f-start') : $('wl-f-site')).focus(), 0);
 }
 $('wl-cancel').onclick = () => $('wl-dlg').close();
+// 최대화: 버튼 또는 머리글 두 번 클릭. 고른 크기는 이 브라우저에 기억
+function wlSetMax(on) {
+  $('wl-dlg').classList.toggle('max', on);
+  $('wl-max').querySelector('span').textContent = on ? '원래 크기' : '최대화';
+  $('wl-max').title = (on ? '원래 크기로' : '최대화') + ' (머리글 두 번 클릭)';
+  try { localStorage.setItem('ow-wl-max', on ? '1' : '0'); } catch (e) {}
+  wlSelImg(null);
+}
+$('wl-max').onclick = () => wlSetMax(!$('wl-dlg').classList.contains('max'));
+$('wl-dlg').querySelector('.rm-head').addEventListener('dblclick', e => { if (!e.target.closest('button')) wlSetMax(!$('wl-dlg').classList.contains('max')); });
 $('wl-dlg').addEventListener('close', () => wlSelImg(null));
 
 // ---------- 작업내용 그림 크기 조절 ----------
